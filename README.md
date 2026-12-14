@@ -1259,3 +1259,8 @@ python scripts/data_validator.py
 ## 许可证
 
 MIT License
+****
+
+## English
+
+**China financial-institution data scraper & analytics.** 2,334 institutions across 43 categories, sentiment from 60+ financial media sources, A-share filings/announcements/research reports, multi-source market quotes with auto-failover and caching, real-time price hubs, and a 24-indicator technical engine — exposed as 115 MCP tools + 10 resources + 14 prompts. Free data sources, zero API key.
