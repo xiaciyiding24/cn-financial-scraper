@@ -12,6 +12,19 @@
 
 ---
 
+<!-- quickstart:start -->
+## ⚡ 30 秒上手
+
+1. **让 Agent 自己装（推荐）**：把本仓库链接发给支持 `SKILL.md` 的 Agent（Claude Code / Codex / WorkBuddy 等），然后说：
+
+   > 帮我安装这个 Skill：https://github.com/xiaciyiding24/cn-financial-scraper。阅读 SKILL.md 后，用 cn-financial-scraper 查一下当前银行板块行情和最新公告。
+
+2. **或者手动加载**：`git clone https://github.com/xiaciyiding24/cn-financial-scraper.git`，把仓库根目录（`SKILL.md` 所在处）放入你的 Agent Skills 目录。
+
+**环境**：核心零依赖 · 115 个 MCP 工具 · 无需 API Key · [English quick start ↓](#english) · [回到顶部 ↑](#top)
+<!-- quickstart:end -->
+
+---
 > 中国大陆金融数据爬取与分析综合工具 v12.2.0 — 2334 家机构 / 43 大类 / 60+ 商业财经媒体源 / **115 MCP 工具 + 10 Resource + 14 Prompt**
 > 🆕 v12.2.0 稳定性与一致性加固（stdio 并发护栏 / 离线自审计 / 版本链与依赖反查 / 交付闸默认只读 / 文档生成器现场反查）
 > v12.1.0 三线强化（数据获取缓存/陈旧兜底/批量 · 统计严谨性分析 · 流式确定性打包与失败重下）与 v12.0.0 四条线仍全部保留
