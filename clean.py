@@ -77,12 +77,15 @@ BINARY_EXTS = {
 }
 
 JUNK_NAMES = {"__pycache__", ".pytest_cache", ".mypy_cache", ".DS_Store"}
+DOC_ASSET = "assets/cover.png"  # README 功能配图：唯一豁免的文档资产
 
 
 def _scan_binary() -> list:
     hits = []
     for f in SKILL_DIR.rglob("*"):
         if f.is_file() and f.suffix.lower() in BINARY_EXTS:
+            if f.relative_to(SKILL_DIR).as_posix() == DOC_ASSET:
+                continue
             hits.append(f)
     return hits
 
@@ -128,7 +131,8 @@ def source_file_count() -> int:
     市场按「附件目录」上传时会把开发副本一起计数，因此交付白名单合规
     不代表能过；这个数才是上传时的真实文件数。
     """
-    return sum(1 for f in SKILL_DIR.rglob("*") if f.is_file())
+    return sum(1 for f in SKILL_DIR.rglob("*")
+               if f.is_file() and ".git" not in f.relative_to(SKILL_DIR).parts)
 
 
 def _compact_data_json() -> int:

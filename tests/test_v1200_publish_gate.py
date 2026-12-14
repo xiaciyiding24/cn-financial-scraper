@@ -288,13 +288,14 @@ def test_source_tree_has_no_bytecode_or_binary():
                                 or p.name in {"__pycache__", ".DS_Store"})]
     assert not junk, f"源目录残留缓存/二进制：{[str(j) for j in junk[:5]]}"
     binaries = [p for p in SKILL_DIR.rglob("*")
-                if p.is_file() and p.suffix.lower() in {".png", ".jpg", ".zip", ".pdf", ".docx", ".xlsx"}]
+                if p.is_file() and p.suffix.lower() in {".png", ".jpg", ".zip", ".pdf", ".docx", ".xlsx"}
+                and p.relative_to(SKILL_DIR).as_posix() != "assets/cover.png"]
     assert not binaries, f"源目录含二进制：{[str(b) for b in binaries[:5]]}"
 
 
 #: 整目录自设上限（平台 200；按目录上传时 tests/ 等开发副本也计入，
 #: 留 10 个余量避免边界值成为下一次的截断点）
-SOURCE_FILE_CAP = 190
+SOURCE_FILE_CAP = 195  # 190 + README 功能配图 1 张，仍为平台 200 上限留余量
 
 
 def test_whole_source_tree_within_upload_quota():

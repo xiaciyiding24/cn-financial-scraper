@@ -1,5 +1,17 @@
 # cn-financial-scraper v12.2.0
 
+<a id="top"></a>
+
+![封面：金融数据 一站式爬取 — China Financial Scraper & Analytics](assets/cover.png)
+
+> **中文** · 2,334 家金融机构、媒体舆情、A 股公告研报与多源行情，全部汇入 115 个 MCP 工具。
+>
+> **English** · China financial-institution data scraper and analytics: 2,334 institutions, media sentiment, A-share filings and research, multi-source quotes and a 24-indicator technical engine — 115 MCP tools and zero API key.
+
+**中文** · [English](#english)
+
+---
+
 > 中国大陆金融数据爬取与分析综合工具 v12.2.0 — 2334 家机构 / 43 大类 / 60+ 商业财经媒体源 / **115 MCP 工具 + 10 Resource + 14 Prompt**
 > 🆕 v12.2.0 稳定性与一致性加固（stdio 并发护栏 / 离线自审计 / 版本链与依赖反查 / 交付闸默认只读 / 文档生成器现场反查）
 > v12.1.0 三线强化（数据获取缓存/陈旧兜底/批量 · 统计严谨性分析 · 流式确定性打包与失败重下）与 v12.0.0 四条线仍全部保留
@@ -1264,3 +1276,5 @@ MIT License
 ## English
 
 **China financial-institution data scraper & analytics.** 2,334 institutions across 43 categories, sentiment from 60+ financial media sources, A-share filings/announcements/research reports, multi-source market quotes with auto-failover and caching, real-time price hubs, and a 24-indicator technical engine — exposed as 115 MCP tools + 10 resources + 14 prompts. Free data sources, zero API key.
+
+<p align="right"><sub><a href="#top">↑ 中文 / Back to top</a></sub></p>

@@ -250,8 +250,9 @@ def _check_stdio() -> dict:
 
 def _check_residue() -> dict:
     junk = [str(p.relative_to(SKILL_DIR)) for p in SKILL_DIR.rglob("*")
-            if p.is_file() and (p.suffix.lower() in BINARY_EXTS
-                                or p.name in {"__pycache__", ".DS_Store", ".pytest_cache"})]
+            if p.is_file() and p.relative_to(SKILL_DIR).as_posix() != "assets/cover.png"
+            and (p.suffix.lower() in BINARY_EXTS
+                 or p.name in {"__pycache__", ".DS_Store", ".pytest_cache"})]
     login_dir = SKILL_DIR / "data" / "login_profiles"
     leaked = login_dir.is_dir() and any(login_dir.iterdir())
     return _check("no_residue", not junk and not leaked,
