@@ -4,9 +4,9 @@
 
 ![封面：金融数据 一站式爬取 — China Financial Scraper & Analytics](assets/cover.png)
 
-> **中文** · 2,334 家金融机构、媒体舆情、A 股公告研报与多源行情，全部汇入 115 个 MCP 工具。
+> **中文** · 中国金融机构数据爬取：2,334 家机构名录、财经舆情、A 股公告研报、多源行情与 24 项指标，115 个 MCP 工具，免 Key
 >
-> **English** · China financial-institution data scraper and analytics: 2,334 institutions, media sentiment, A-share filings and research, multi-source quotes and a 24-indicator technical engine — 115 MCP tools and zero API key.
+> **English** · China financial-institution scraper: 2,334 institutions, media sentiment, A-share filings and research, multi-source quotes, 24 indicators, 115 MCP tools, no API key
 
 **中文** · [English](#english)
 
