@@ -371,7 +371,8 @@ def render_markdown(report: dict) -> str:
         detail = c["detail"].replace("|", "\\|")
         lines.append(f"| `{c['id']}` | {'✅' if c['ok'] else '❌'} | {detail} |")
         if c["hint"]:
-            lines.append(f"| ↳ 处置 | | {c['hint'].replace('|', '\\\\|')} |")
+            hint = c["hint"].replace("|", "\\|")
+            lines.append(f"| ↳ 处置 | | {hint} |")
     lines += ["", f"> 下一步：{report['next_step']}"]
     return "\n".join(lines)
 
