@@ -52,6 +52,9 @@ auto_trigger:
     - "(重下|重新下载|失败(项|清单|列表)|没下载(成|到))"
     - "(登录|会员|扫码|cookie|会话)\\s*(后|了|再|导入|导出|接管|档案|状态|过期|失效)?"
     - "(用我(的|自己)(账号|会话|登录)|我已(经)?登录)"
+license: MIT
+author: "Skill of Me"
+allowed-tools: Bash, Read, Write, Edit, Glob, Grep, WebFetch, WebSearch
 ---
 
 # cn-financial-scraper v12.2.0 — 信息获取一键编排 + 交付包自证 + 登录态接管

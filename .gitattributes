@@ -1,0 +1,2 @@
+# 统一 LF 行尾，避免 Windows 检出为 CRLF 触发换行检查失败
+* text=auto eol=lf
