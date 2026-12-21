@@ -8,6 +8,8 @@
 >
 > **English** · China financial-institution scraper: 2,334 institutions, media sentiment, A-share filings and research, multi-source quotes, 24 indicators, 115 MCP tools, no API key
 
+**Start here / 从这里开始** · [⚡ Quickstart / 30 秒上手](#quickstart) · [English](#english) · [Download ZIP / 下载](https://github.com/xiaciyiding24/cn-financial-scraper/releases/latest/download/cn-financial-scraper.zip) · [All 29 Skills / 全部合集](https://github.com/xiaciyiding24/xiaciyiding24)
+
 **中文** · [English](#english)
 
 ---
@@ -1296,6 +1298,13 @@ python scripts/data_validator.py
 | 行情 | 雪球 (xueqiu.com) |
 | 组合 | 且慢、蛋卷基金、雪球 |
 | 宏观 | 🆕 CPI/PPI/PMI/GDP/M2 零依赖 HTTP 直连（东财 datacenter）+ akshare 兜底 |
+
+
+
+## 使用边界 / Usage boundaries
+
+- **中文**：请先阅读 `SKILL.md` 与仓库内的 `references/`；核验输入、来源、假设与输出，再用于实际决策。涉及外部发送、提交、付款、投资或隐私数据时，最终操作由用户确认。
+- **English**: Read `SKILL.md` and the repository references first. Verify inputs, sources, assumptions and outputs before acting. For external messages, submissions, payments, investments or private data, the user should make the final decision.
 
 ## 许可证
 
