@@ -2,5 +2,13 @@
   "ownerId": "428925",
   "publishedAt": 1786612065552,
   "slug": "cnfinancialscraper",
-  "version": "12.2.0"
+  "name": "cn-financial-scraper",
+  "display_name": "中国金融机构数据爬取与分析",
+  "display_name_en": "CN Financial Scraper",
+  "version": "12.5.0",
+  "updatedAt": "2026-12-23",
+  "description": "中国金融机构数据爬取与分析 v12.5.0：2334 家 / 43 大类机构名单、60+ 商业财经媒体源舆情、A 股公告/研报/定期报告、36 种统一查询自动降级 + 缓存、实时数据中枢 + 24 指标引擎 + 证据融合、9 类意图一键编排、逐文件 sha256 交付包、登录态档案接管（Cookie 全脱敏）；MCP 126 工具 + 10 Resource + 14 Prompt，核心零 pip 依赖，数据源免费无 Key。",
+  "description_zh": "中国金融机构数据爬取与分析 v12.5.0：2334 家 / 43 大类机构名单、60+ 商业财经媒体源舆情、A 股公告/研报/定期报告、36 种统一查询自动降级 + 缓存、实时数据中枢 + 24 指标引擎 + 证据融合、9 类意图一键编排、逐文件 sha256 交付包、登录态档案接管（Cookie 全脱敏）；MCP 126 工具 + 10 Resource + 14 Prompt，核心零 pip 依赖，数据源免费无 Key。",
+  "description_en": "China financial data scraper and analyst v12.5.0: 2,334 institutions across 43 categories, sentiment from 60+ business and financial media sources, A-share announcements/research/periodic reports, 36 unified query types with auto-fallback and caching, a real-time data hub with a 24-indicator engine and evidence fusion, 9-intent one-call orchestration, per-file sha256 delivery packages, and login-profile handoff with redacted cookies. Ships 126 MCP tools + 10 resources + 14 prompts; zero-pip core and free keyless data sources.",
+  "testCount": 1519
 }

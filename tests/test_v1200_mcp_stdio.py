@@ -47,38 +47,49 @@ V121_TOOLS = {
     "extract_package", "retry_failed_downloads",
 }
 
-# v11 基线 96 + v12 新增 14 + v12.1 新增 5；只增不减
-TOOL_BASELINE = 115
+# v11 基线 96 + v12 新增 14 + v12.1 新增 5 + v12.3 新增 10 + v12.4 新增 1；只增不减
+TOOL_BASELINE = 126
+V124_TOOLS = {"translate_financial_text"}
 
 SECRET = "SECRET-VALUE-9f3a2b"
 
 
-def _server_python() -> str:
-    """找一个装了 mcp SDK 的解释器；本机默认 python 可能没装。"""
-    candidates = [[sys.executable], [shutil.which("py") or "py", "-3.11"],
-                  [shutil.which("py") or "py", "-3.12"], ["python3"]]
+def _server_python() -> list[str]:
+    """找一个装了兼容 mcp SDK（v1 的 FastMCP）的解释器；本机默认 python 可能没装或装了 mcp 2.x。
+
+    返回完整命令前缀（如 ["py", "-3.11"]）——只返回 cmd[0] 会丢掉版本参数，
+    让 `py -3.11` 退化成 `py` 默认解释器（可能装了 mcp 2.x），子进程首帧前就退出。
+    """
+    candidates = [[sys.executable], [shutil.which("python") or "python"],
+                  [shutil.which("py") or "py", "-3.11"],
+                  [shutil.which("py") or "py", "-3.12"],
+                  [shutil.which("py") or "py", "-3.15"],
+                  [shutil.which("py") or "py"],
+                  ["python3"]]
     for cmd in candidates:
         if not cmd or not cmd[0]:
             continue
         try:
-            done = subprocess.run([cmd[0], *cmd[1:], "-c", "import mcp"],
+            done = subprocess.run([cmd[0], *cmd[1:], "-c",
+                                   "from mcp.server.fastmcp import FastMCP"],
                                   capture_output=True, timeout=60)
         except (OSError, subprocess.TimeoutExpired):
             continue
         if done.returncode == 0:
-            return cmd[0]
-    return ""
+            return [cmd[0], *cmd[1:]]
+    return []
 
 
 class StdioClient:
     """极简 JSON-RPC over stdio 客户端；脏行单独记账，用来验 stdout 纯净性。"""
 
-    def __init__(self, python: str, work_dir: Path, profile_dir: Path):
+    def __init__(self, python: list[str], work_dir: Path, profile_dir: Path):
+        self.python = list(python)
         self.env = dict(os.environ,
                         PYTHONDONTWRITEBYTECODE="1",
                         PYTHONIOENCODING="utf-8",
                         CNFS_LOGIN_DIR=str(profile_dir))
-        self.proc = subprocess.Popen([python, str(SERVER)], cwd=str(SKILL_DIR),
+        self.proc = subprocess.Popen([*python, str(SERVER)], cwd=str(SKILL_DIR),
                                      env=self.env, stdin=subprocess.PIPE,
                                      stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                      text=True, encoding="utf-8", bufsize=1)
@@ -148,6 +159,15 @@ class StdioClient:
         except ValueError:
             return {"text": text, "data": None, "is_error": is_error}
 
+    def has_module(self, name: str) -> bool:
+        "服务端解释器是否装了某个可选模块（如 playwright）；降级分支只在缺模块时可验。"
+        try:
+            done = subprocess.run([*self.python, "-c", f"import {name}"],
+                                  capture_output=True, timeout=60)
+        except (OSError, subprocess.TimeoutExpired):
+            return False
+        return done.returncode == 0
+
     def close(self):
         try:
             self.proc.stdin.close()
@@ -190,6 +210,7 @@ def test_v12_tools_all_registered(client):
     names = {t["name"] for t in client.request("tools/list")["result"]["tools"]}
     assert V12_TOOLS <= names, f"缺 v12 工具: {sorted(V12_TOOLS - names)}"
     assert V121_TOOLS <= names, f"缺 v12.1 工具: {sorted(V121_TOOLS - names)}"
+    assert V124_TOOLS <= names, f"缺 v12.4 工具: {sorted(V124_TOOLS - names)}"
     assert len(names) >= TOOL_BASELINE, f"工具总数回退: {len(names)} < {TOOL_BASELINE}"
 
 
@@ -360,7 +381,13 @@ def test_export_storage_state_writes_outside_package(client, tmp_path):
 
 
 def test_wait_for_login_degrades_without_playwright(client):
-    """没装 Playwright 要给出安装指引，而不是抛异常或假装成功。"""
+    """没装 Playwright 要给出安装指引，而不是抛异常或假装成功。
+
+    服务端解释器装了 Playwright 时会真的打开浏览器等扫码（最长 180 秒），
+    该降级分支无法在本机验证——明确跳过，不把环境差异当失败。
+    """
+    if client.has_module("playwright"):
+        pytest.skip("服务端解释器已装 Playwright：无 Playwright 降级分支仅能在缺模块环境验证")
     out = client.call("wait_for_login", {"name": "no-pw",
                                          "login_url": "https://example.com/login"},
                       timeout=60)
@@ -422,6 +449,13 @@ def test_verify_package_missing_file_is_explained(client, tmp_path):
     out = client.call("verify_package", {"zip_path": str(tmp_path / "nope.zip")})["data"]
     assert out["ok"] is False and out["error"] == "E_ZIP_MISSING"
     assert out["next_step"]
+
+
+def test_v124_translate_financial_text_offline(client):
+    out = client.call("translate_financial_text", {
+        "text": "GDP growth", "target_lang": "zh", "mode": "terms"})["data"]
+    assert out["provider"] == "glossary" and not out["complete"]
+    assert "GDP(国内生产总值)" in out["text"]
 
 
 def test_v121_analyze_dataset_offline(client):

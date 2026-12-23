@@ -1,6 +1,6 @@
 {
   "skill_name": "cn-financial-scraper",
-  "version": "12.2.0",
+  "version": "12.4.0",
   "evals": [
     {
       "id": 1,
@@ -99,7 +99,37 @@
     {
       "id": 16,
       "prompt": "把技能说明文档生成到指定目录，并确认里面的工具数、模块数、机构数都是真的",
-      "expected_output": "generate_skill_doc.py --print-stats 现场反查不落盘；--out 指定路径并自动建父目录；文档里的 MCP 工具清单、模块清单与机构统计全部由代码与 data/*_list.json 生成，不再写死旧数字",
+      "expected_output": "generate_skill_doc.py --print-stats 现场反查不落盘；--out 指定路径并自动建父目录；文档里的 MCP 工具清单、模块清单与机构统计全部由代码与 data/institution_lists.json 生成，不再写死旧数字",
+      "files": []
+    },
+    {
+      "id": 17,
+      "prompt": "把这个财经页面爬下来，告诉我核心关键信息（谁、什么时候、多少钱）以及页面里有哪些图片",
+      "expected_output": "extract_page_intelligence / deep_crawl_page 返回 core.key_facts（带置信度与来源）、entities、publish_time 与 images.images 清单（含 srcset/懒加载/CSS 背景/data URI、alt、类型、尺寸、主图）及 stats；不做 OCR，判不出的类型写 unknown",
+      "files": []
+    },
+    {
+      "id": 18,
+      "prompt": "用手机端抓一下这个 WAP/H5 页面，桌面版只给我一个下载 APP 的壳页",
+      "expected_output": "mobile_web.list_devices 给设备档案；mobile_fetch/fetch_mobile_page 用 Sec-Ch-Ua-Mobile:?1 与 m./wap./h5./AMP 端点变体、alternate/amphtml 端点发现逐次尝试，attempts 留痕，mobile_confirmed 由 viewport/AMP 等页面证据判定；需要设备模拟时用 Playwright new_context(is_mobile/has_touch/device_scale_factor)",
+      "files": []
+    },
+    {
+      "id": 19,
+      "prompt": "这批页面和图片全下载下来，给我能校验的清单，再分析一下结果能下什么结论",
+      "expected_output": "download_page_assets / download_assets 给逐文件 sha256+字节数+manifest.failed 可只补失败项；analyze_crawl_results 给跨页关键事实共识、实体、图片类型分布、字段填充率、A-D 质量分，样本 <10 时 cannot_conclude 明确禁止比例/排名结论",
+      "files": []
+    },
+    {
+      "id": 20,
+      "prompt": "把这段英文金融新闻翻译成中文并说明是完整译文还是只做了术语标注",
+      "expected_output": "translate_financial_text / translate_text 返回 text、provider、complete、error_code、terms；terms 模式 complete=False，api/auto 有腾讯凭据时才给完整译文，失败明确降级且不缓存失败结果",
+      "files": []
+    },
+    {
+      "id": 21,
+      "prompt": "抓取时加两次重试和十五秒截止时间，再分析一批中英文舆情，说明哪些结论不能下",
+      "expected_output": "deep_fetch/crawl_page 支持 retries/deadline_ms 并记录 attempts，校验 Content-Type/HTTP 状态/响应大小；analyze_records/infer_sentiment 输出语言分布、情感来源、Wilson 区间与 source_refs，样本不足或单源时 cannot_conclude 明确限制",
       "files": []
     }
   ]

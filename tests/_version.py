@@ -7,7 +7,7 @@ README.md 各自还有一到两个 pin 测试），每次升版都得挨个 grep
 它们校验的是"各处文档与代码是否对得上"，而不是各自记一遍版本号。
 """
 
-CURRENT_VERSION = "12.2.0"
+CURRENT_VERSION = "12.5.0"
 
 #: README / SKILL 里带前缀 v 的写法（`# cn-financial-scraper v12.2.0`）
 TAG = "v" + CURRENT_VERSION

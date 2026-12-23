@@ -1,4 +1,4 @@
-# cn-financial-scraper v12.2.0 依赖
+# cn-financial-scraper v12.5.0 依赖
 # ================================
 # 三层依赖体系：核心零依赖 / 推荐安装 / 全功能。
 # 版本真值在 tests/_version.py；本文件首行版本号由 scripts/runtime_audit.py 反查。
@@ -39,7 +39,7 @@ playwright>=1.40.0        # 浏览器自动化兜底
 akshare>=1.12.0           # 结构化数据源 + 接口被封兜底（可选降级，未装不影响核心）
 yfinance>=0.2.31          # Yahoo Finance 全球市场数据
 curl-cffi>=0.7.0          # TLS 指纹模拟（JA3）
-mcp>=1.0.0,<2.0.0         # MCP 协议服务端（FastMCP 为 mcp 1.x API，2.x 已更名 MCPServer）
+mcp>=1.0.0,<2             # MCP 协议服务端（v2 移除 FastMCP，暂不兼容）
 pypdf>=3.0.0              # PDF 解析
 python-pptx>=0.6.21       # PPT 解析
 schedule>=1.2.0           # 定时任务调度

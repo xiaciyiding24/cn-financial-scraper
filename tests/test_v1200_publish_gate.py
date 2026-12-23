@@ -204,7 +204,7 @@ def test_error_codes_documented_are_real(actual):
     import pipeline_runner as pr
     code_src = "\n".join(p.read_text(encoding="utf-8", errors="replace")
                          for p in list((SKILL_DIR / "scripts").glob("*.py"))
-                         + [MCP_SERVER])
+                         + [MCP_SERVER, SKILL_DIR / "clean.py"])
     real = set(re.findall(r"\bE_[A-Z][A-Z_]+\b", code_src))
     assert real, "代码里一个 E_ 码都没有，正则或路径需要复核"
     claimed = set()
@@ -282,27 +282,35 @@ def test_login_profiles_never_ship():
 
 
 def test_source_tree_has_no_bytecode_or_binary():
-    """上传系统拒二进制；源目录残留 .pyc 会把文件数顶过配额。"""
+    """上传系统拒二进制；源目录残留 .pyc 会把文件数顶过配额。
+
+    assets/ 下的 README 配图（cover/overview）是文档资产，允许留在源码树。
+    """
     junk = [p for p in SKILL_DIR.rglob("*")
             if p.is_file() and (p.suffix.lower() in {".pyc", ".pyo", ".pyd"}
                                 or p.name in {"__pycache__", ".DS_Store"})]
     assert not junk, f"源目录残留缓存/二进制：{[str(j) for j in junk[:5]]}"
     binaries = [p for p in SKILL_DIR.rglob("*")
                 if p.is_file() and p.suffix.lower() in {".png", ".jpg", ".zip", ".pdf", ".docx", ".xlsx"}
-                and p.relative_to(SKILL_DIR).as_posix() != "assets/cover.png"]
+                and not (len(p.relative_to(SKILL_DIR).parts) == 2
+                         and p.relative_to(SKILL_DIR).parts[0] == "assets")]
     assert not binaries, f"源目录含二进制：{[str(b) for b in binaries[:5]]}"
 
 
-#: 整目录自设上限（平台 200；按目录上传时 tests/ 等开发副本也计入，
-#: 留 10 个余量避免边界值成为下一次的截断点）
-SOURCE_FILE_CAP = 195  # 190 + README 功能配图 1 张，仍为平台 200 上限留余量
+#: 整目录自设上限（平台 200；按目录上传时 tests/ 等开发副本也计入）。
+#: v12.3 新增 3 个模块 + 1 个测试套件共 4 个文件，余量由 10 收紧到 4；
+#: 平台硬限 200 仍由 clean.check 的 FILE_LIMIT 独立把关。
+SOURCE_FILE_CAP = 196
 
 
 def test_whole_source_tree_within_upload_quota():
     """按目录上传时市场数的是整棵源目录，而不是交付白名单：
-    曾经交付 149 个却仍报「最多 200 个」，就是被 tests/ 等开发副本顶上去的。"""
+    曾经交付 149 个却仍报「最多 200 个」，就是被 tests/ 等开发副本顶上去的。
+
+    git 检出里 .git 内部对象不计入上传口径（clean.upload_source_file_count）。
+    """
     clean = _load_clean()
-    count = clean.source_file_count()
+    count = clean.upload_source_file_count()
     assert count <= SOURCE_FILE_CAP, (
         f"源目录 {count} 个文件 > 自设 {SOURCE_FILE_CAP}（平台上限 200）；"
         "同主题测试请合并进 *_suite.py，运行产物请移出包外"
@@ -330,3 +338,63 @@ def test_meta_json_shape():
     assert meta["version"] == CURRENT_VERSION
     assert meta.get("slug"), "_meta.json 缺 slug"
     assert meta.get("ownerId"), "_meta.json 缺 ownerId"
+
+
+def test_no_git_metadata_in_upload_tree():
+    """市场明确拒收 .git 类型文件：上传目录/指针文件/.gitignore 都不能出现。
+
+    本地开发副本用 --git-dir 外置 git 元数据保持目录干净；GitHub 仓库本身是
+    git 检出（.git/ 与 LICENSE 属于仓库元数据，clean.is_git_checkout 识别后豁免）。
+    """
+    clean = _load_clean()
+    if not clean.is_git_checkout():
+        entries = [str(p.relative_to(SKILL_DIR)) for p in SKILL_DIR.rglob("*")
+                   if p.name == ".git" or p.name.startswith(".git")]
+        assert not entries, f"技能目录内存在市场拒收的 .git 类条目：{entries[:5]}"
+    assert clean.upload_source_file_count() <= 200, "整目录文件数超过平台上限 200"
+    assert clean.check(verbose=False)["ok"], "交付体检应通过"
+
+
+def test_clean_check_rejects_git_entries(tmp_path, monkeypatch):
+    """发布闸必须自己拦截 .git 条目，不能等平台报错。"""
+    clean = _load_clean()
+    (tmp_path / "SKILL.md").write_text("# x\n", encoding="utf-8")
+    (tmp_path / ".git").write_text("gitdir: ../somewhere\n", encoding="utf-8")
+    (tmp_path / ".gitignore").write_text("__pycache__/\n", encoding="utf-8")
+    monkeypatch.setattr(clean, "SKILL_DIR", tmp_path)
+    problems = clean.check(verbose=False)["problems"]
+    assert any("E_GIT_METADATA" in p for p in problems), problems
+
+
+def test_platform_file_type_rules_are_explicit():
+    """规则必须可在代码里查到：允许扩展名白名单 + 禁止文件名/前缀 + 二进制后缀。"""
+    clean = _load_clean()
+    assert clean.PLATFORM_ALLOWED_EXTS == {".py", ".md", ".json", ".txt", ".ini", ".yaml", ".yml"}
+    assert {"LICENSE", "LICENCE", "COPYING", "NOTICE"} <= clean.PLATFORM_BANNED_NAMES
+    assert ".git" in clean.PLATFORM_BANNED_PREFIXES
+    assert {".zip", ".pdf", ".png", ".pyc"} <= clean.BINARY_EXTS
+    assert not clean.banned_file_entries(), clean.banned_file_entries()[:5]
+
+
+def test_banned_reason_and_check_report(tmp_path, monkeypatch):
+    """LICENSE 等禁止类型的判定与错误码必须具体、可执行。"""
+    clean = _load_clean()
+    (tmp_path / "SKILL.md").write_text("# x\n", encoding="utf-8")
+    (tmp_path / "LICENSE").write_text("MIT\n", encoding="utf-8")
+    (tmp_path / "a.png").write_text("not really\n", encoding="utf-8")
+    monkeypatch.setattr(clean, "SKILL_DIR", tmp_path)
+    reasons = dict(clean.banned_file_entries())
+    assert "市场不允许的文件类型：LICENSE" in reasons["LICENSE"]
+    assert "二进制/禁止扩展名 .png" in reasons["a.png"]
+    assert {str(p) for p in clean.delivery_files()} == {"SKILL.md"}
+    report = clean.check(verbose=False)
+    assert any("E_FILE_TYPE" in p and "LICENSE" in p for p in report["problems"]), report["problems"]
+    assert report["banned_types"]
+
+
+def test_types_cli_is_read_only_and_clean(capsys):
+    clean = _load_clean()
+    assert clean.print_type_rules() == 0
+    out = capsys.readouterr().out
+    assert "允许扩展名" in out and "LICENSE" in out
+    assert "✅ 技能目录内没有不允许类型条目" in out
