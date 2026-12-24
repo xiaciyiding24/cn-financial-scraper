@@ -50,6 +50,9 @@
 **手动安装 / Manual install**：
 
 ```bash
+# 一条命令安装（推荐，自动识别 SKILL.md）/ one-command install via skills CLI
+npx skills@latest add xiaciyiding24/cn-financial-scraper
+# 或者 / or clone the repo
 git clone https://github.com/xiaciyiding24/cn-financial-scraper.git
 cd cn-financial-scraper
 
