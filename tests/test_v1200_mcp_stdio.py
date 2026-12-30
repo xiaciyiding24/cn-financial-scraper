@@ -48,8 +48,14 @@ V121_TOOLS = {
 }
 
 # v11 基线 96 + v12 新增 14 + v12.1 新增 5 + v12.3 新增 10 + v12.4 新增 1；只增不减
-TOOL_BASELINE = 126
+TOOL_BASELINE = 134
 V124_TOOLS = {"translate_financial_text"}
+# v12.6 新增 8 个强爬引擎工具
+V126_TOOLS = {
+    "check_robots_txt", "discover_sitemap_urls", "extract_embedded_json",
+    "crawl_frontier", "crawl_paginated", "incremental_crawl",
+    "batch_crawl_strong", "crawl_engine_self_check",
+}
 
 SECRET = "SECRET-VALUE-9f3a2b"
 
@@ -211,6 +217,7 @@ def test_v12_tools_all_registered(client):
     assert V12_TOOLS <= names, f"缺 v12 工具: {sorted(V12_TOOLS - names)}"
     assert V121_TOOLS <= names, f"缺 v12.1 工具: {sorted(V121_TOOLS - names)}"
     assert V124_TOOLS <= names, f"缺 v12.4 工具: {sorted(V124_TOOLS - names)}"
+    assert V126_TOOLS <= names, f"缺 v12.6 工具: {sorted(V126_TOOLS - names)}"
     assert len(names) >= TOOL_BASELINE, f"工具总数回退: {len(names)} < {TOOL_BASELINE}"
 
 
@@ -239,6 +246,20 @@ def test_v121_tools_have_docs_and_schema(client):
         assert "v12.1" in spec["description"], f"{name} 描述没标 v12.1"
         schema = spec.get("inputSchema") or {}
         assert schema.get("type") == "object", f"{name} 入参 schema 形状不对"
+        props = schema.get("properties") or {}
+        if props:
+            assert "Args" in spec["description"], f"{name} 有入参却没写 Args 段"
+            for pname in props:
+                assert pname in spec["description"], f"{name}.{pname} 未被说明"
+
+def test_v126_tools_have_docs_and_schema(client):
+    tools = {t["name"]: t for t in client.request("tools/list")["result"]["tools"]
+             if t["name"] in V126_TOOLS}
+    assert len(tools) == len(V126_TOOLS)
+    for name, spec in tools.items():
+        assert "v12.6" in (spec.get("description") or ""), f"{name} 描述没标 v12.6"
+        schema = spec.get("inputSchema") or {}
+        assert schema.get("type") == "object"
         props = schema.get("properties") or {}
         if props:
             assert "Args" in spec["description"], f"{name} 有入参却没写 Args 段"

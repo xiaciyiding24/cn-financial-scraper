@@ -1,4 +1,4 @@
-# cn-financial-scraper v12.5.0 依赖
+# cn-financial-scraper v12.6.0 依赖
 # ================================
 # 三层依赖体系：核心零依赖 / 推荐安装 / 全功能。
 # 版本真值在 tests/_version.py；本文件首行版本号由 scripts/runtime_audit.py 反查。

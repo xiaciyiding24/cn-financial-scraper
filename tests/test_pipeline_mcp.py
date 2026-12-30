@@ -3118,7 +3118,7 @@ def test_runtime_audit_and_doc_numbers():
     quick = ra.quick_check()
     assert quick["ok"], quick["failed"]
     counts = ra._actual_counts()
-    assert counts["tools"] == 126 and counts["intents"] == 9
+    assert counts["tools"] == 134 and counts["intents"] == 9
     assert counts["modules"] == len(list((ROOT / "scripts").glob("*.py")))
 
 

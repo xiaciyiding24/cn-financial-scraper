@@ -4399,6 +4399,209 @@ async def analyze_crawl_results(records_json: str = "", min_sample: int = 10) ->
     return _v12_json(out, 9000)
   except Exception as exc:
     return _v12_error(exc)
+# ==================== v12.6.0 强爬引擎（robots/sitemap/前沿/增量/分页） ====================
+def _v126_engine():
+  return _v12_import("crawl_engine_v2")
+@server.tool()
+async def check_robots_txt(url: str, agent: str = "cn-financial-scraper") -> str:
+  """v12.6 检查 robots.txt：allowed / Crawl-delay / Sitemap，失败 fail-open。
+    Args:
+        url: 目标 URL（自动取该域 /robots.txt）
+        agent: 爬虫 UA 标识
+    """
+  eng = _v126_engine()
+  if eng is None:
+    return _module_error("crawl_engine_v2")
+  if not (url or "").strip():
+    return "❌ url 不能为空"
+  try:
+    out = await asyncio.to_thread(eng.check_robots, url.strip(), agent)
+    return _v12_json(out, 4000)
+  except Exception as exc:
+    return _v12_error(exc)
+@server.tool()
+async def discover_sitemap_urls(site_url: str, max_urls: int = 200,
+                                include: str = "", exclude: str = "",
+                                since: str = "",
+                                respect_robots: bool = False) -> str:
+  """v12.6 发现 sitemap URL：sitemapindex/.gz/lastmod/正则过滤。
+    Args:
+        site_url: 站点根 URL
+        max_urls: 最多返回 URL 数（1-1000）
+        include: 只包含正则
+        exclude: 排除正则
+        since: lastmod >= 该日期（YYYY-MM-DD）
+        respect_robots: 优先按 robots.txt 的 Sitemap 指令
+    """
+  eng = _v126_engine()
+  if eng is None:
+    return _module_error("crawl_engine_v2")
+  if not (site_url or "").strip():
+    return "❌ site_url 不能为空"
+  try:
+    out = await asyncio.to_thread(
+      eng.discover_sitemap_urls, site_url.strip(),
+      max(1, min(int(max_urls), 1000)),
+      [x for x in _v12_list(include) if x],
+      [x for x in _v12_list(exclude) if x],
+      since.strip(), None, 15, bool(respect_robots))
+    return _v12_json(out, 9000)
+  except Exception as exc:
+    return _v12_error(exc)
+@server.tool()
+async def extract_embedded_json(url: str = "", html: str = "") -> str:
+  """v12.6 提取 SPA 嵌入 JSON：JSON-LD/__NEXT_DATA__/__NUXT__/__INITIAL_STATE__。
+    Args:
+        url: 给 URL 则自动抓取 HTML
+        html: 直接传 HTML 离线抽取
+    """
+  eng = _v126_engine()
+  if eng is None:
+    return _module_error("crawl_engine_v2")
+  body = html or ""
+  if not body and url.strip():
+    try:
+      def _grab():
+        r = eng.default_fetcher(url.strip())
+        return r.get("text", "")
+      body = await asyncio.to_thread(_grab)
+    except Exception as exc:
+      return _v12_error(exc)
+  if not body:
+    return "❌ url 与 html 至少提供一个"
+  try:
+    out = await asyncio.to_thread(eng.extract_embedded_json, body)
+    return _v12_json(out, 9000)
+  except Exception as exc:
+    return _v12_error(exc)
+@server.tool()
+async def crawl_frontier(start_urls: str, max_pages: int = 15,
+                         max_depth: int = 2, same_domain: bool = True,
+                         allow_patterns: str = "", deny_patterns: str = "",
+                         respect_robots: bool = False,
+                         concurrency: int = 4,
+                         include_content: bool = False,
+                         state_path: str = "") -> str:
+  """v12.6 有边界多页强爬：BFS 前沿 + 去重 + 预算 + robots + 增量 + 嵌入 JSON。
+    Args:
+        start_urls: 起始 URL（逗号/换行分隔或 JSON 数组）
+        max_pages: 最多页数（1-100）
+        max_depth: 最大深度（0-5）
+        same_domain: 限制同站
+        allow_patterns: 允许正则
+        deny_patterns: 排除正则
+        respect_robots: 遵守 Disallow/Crawl-delay
+        concurrency: 并发度（1-8）
+        include_content: 是否输出正文
+        state_path: 增量状态库路径
+    """
+  eng = _v126_engine()
+  if eng is None:
+    return _module_error("crawl_engine_v2")
+  urls, err = _v11_load_json_arg(start_urls, "start_urls") \
+      if start_urls.strip().startswith("[") else (_v12_list(start_urls), "")
+  if err:
+    return err
+  urls = [u for u in urls if isinstance(u, str) and u.strip()]
+  if not urls:
+    return "❌ start_urls 不能为空"
+  try:
+    def _run():
+      r = eng.crawl_frontier(
+        urls, max_pages=max(1, min(int(max_pages), 100)),
+        max_depth=max(0, min(int(max_depth), 5)),
+        same_domain=bool(same_domain),
+        allow_patterns=[x for x in _v12_list(allow_patterns) if x],
+        deny_patterns=[x for x in _v12_list(deny_patterns) if x],
+        respect_robots=bool(respect_robots),
+        concurrency=max(1, min(int(concurrency), 8)),
+        state_path=state_path.strip())
+      if not include_content:
+        for p in r.get("pages", []):
+          p["text"] = p.get("text", "")[:160]
+      return r
+    out = await asyncio.to_thread(_run)
+    return _v12_json(out, 10000)
+  except Exception as exc:
+    return _v12_error(exc)
+@server.tool()
+async def crawl_paginated(url: str, max_pages: int = 5) -> str:
+  """v12.6 自动翻页采集并去重，空页/重复页早停。
+    Args:
+        url: 起始列表页 URL
+        max_pages: 最多翻页数（1-30）
+    """
+  eng = _v126_engine()
+  if eng is None:
+    return _module_error("crawl_engine_v2")
+  if not (url or "").strip():
+    return "❌ url 不能为空"
+  try:
+    out = await asyncio.to_thread(eng.crawl_paginated, url.strip(),
+                                  max(1, min(int(max_pages), 30)))
+    return _v12_json(out, 10000)
+  except Exception as exc:
+    return _v12_error(exc)
+@server.tool()
+async def incremental_crawl(url: str, state_path: str = "") -> str:
+  """v12.6 增量抓取：ETag/Last-Modified/sha256 判定 new/changed/unchanged/not_modified。
+    Args:
+        url: 目标 URL
+        state_path: 状态库路径
+    """
+  eng = _v126_engine()
+  if eng is None:
+    return _module_error("crawl_engine_v2")
+  if not (url or "").strip():
+    return "❌ url 不能为空"
+  try:
+    out = await asyncio.to_thread(eng.incremental_fetch, url.strip(), state_path.strip())
+    return _v12_json(out, 8000)
+  except Exception as exc:
+    return _v12_error(exc)
+@server.tool()
+async def batch_crawl_strong(urls: str, concurrency: int = 4,
+                             state_path: str = "",
+                             include_content: bool = False) -> str:
+  """v12.6 强批量抓取：单条失败不中断整批。
+    Args:
+        urls: URL 列表（逗号/换行分隔或 JSON 数组）
+        concurrency: 并发度（1-8）
+        state_path: 增量状态库路径
+        include_content: 是否输出正文
+    """
+  eng = _v126_engine()
+  if eng is None:
+    return _module_error("crawl_engine_v2")
+  parsed, err = _v11_load_json_arg(urls, "urls") \
+      if urls.strip().startswith("[") else (_v12_list(urls), "")
+  if err:
+    return err
+  parsed = [u for u in parsed if isinstance(u, str) and u.strip()]
+  if not parsed:
+    return "❌ urls 不能为空"
+  try:
+    def _run():
+      out = eng.batch_crawl_strong(parsed,
+                                   concurrency=max(1, min(int(concurrency), 8)),
+                                   state_path=state_path.strip())
+      if not include_content:
+        for p in out.get("results", []):
+          p["text"] = p.get("text", "")[:160]
+      return out
+    return _v12_json(await asyncio.to_thread(_run), 10000)
+  except Exception as exc:
+    return _v12_error(exc)
+@server.tool()
+async def crawl_engine_self_check() -> str:
+  """v12.6 强爬引擎离线自检：robots / sitemap / 嵌入 JSON / 增量 / 前沿 / 分页 / 预算。"""
+  eng = _v126_engine()
+  if eng is None:
+    return _module_error("crawl_engine_v2")
+  try:
+    return _v12_json(await asyncio.to_thread(eng.self_check), 3000)
+  except Exception as exc:
+    return _v12_error(exc)
 # ==================== v10.0 Resource + Prompt 注册 ====================
 try:
   from mcp_resources_prompts import register_resources_and_prompts

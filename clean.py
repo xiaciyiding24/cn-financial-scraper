@@ -35,6 +35,7 @@ RUNTIME_GLOBS = [
   "data/knowledge_sync_log.json",
   "data/api_registry.json",
   "data/batch_*.json",
+  "data/crawl_state.json",
 ]
 DEV_ONLY = {"tests", "runtests.py", "pytest.ini"}
 BINARY_EXTS = {

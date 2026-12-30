@@ -368,6 +368,14 @@ from .acquisition_pro import (
   crawl_page, deep_crawl, crawl_pages, deep_fetch, download_assets,
   analyze_crawl_set, render_crawl_analysis_markdown,
 )
+# ── v12.6.0 强爬引擎：robots/sitemap/前沿/增量/SPA嵌入/分页 ─────────
+from .crawl_engine_v2 import (
+  normalize_url, url_key, RobotsPolicy, check_robots,
+  discover_sitemap_urls, extract_embedded_json,
+  IncrementalStore, CrawlBudget, crawl_frontier, crawl_paginated,
+  incremental_fetch, batch_crawl_strong, render_crawl_report_markdown,
+  self_check as crawl_engine_self_check,
+)
 __all__ = [
   'FinancialPageScraper',
   'scrape_financial_product',
@@ -614,5 +622,11 @@ __all__ = [
   'mobile_browser_fetch', 'crawl_mobile_pages', 'compare_desktop_mobile',
   'crawl_page', 'deep_crawl', 'crawl_pages', 'deep_fetch', 'download_assets',
   'analyze_crawl_set', 'render_crawl_analysis_markdown',
+    # ── v12.6.0 强爬引擎 ──────────────────────────────────────
+  'normalize_url', 'url_key', 'RobotsPolicy', 'check_robots',
+  'discover_sitemap_urls', 'extract_embedded_json',
+  'IncrementalStore', 'CrawlBudget', 'crawl_frontier', 'crawl_paginated',
+  'incremental_fetch', 'batch_crawl_strong', 'render_crawl_report_markdown',
+  'crawl_engine_self_check',
 ]
-__version__ = '12.5.0'
+__version__ = '12.6.0'

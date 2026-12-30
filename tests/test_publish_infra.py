@@ -1043,7 +1043,7 @@ def test_generate_skill_doc_collects_real_numbers_without_writing():
     assert stats["evals"] >= 14
     doc = gsd.build_document(stats)
     assert CURRENT_VERSION in doc
-    assert "2.6.0" not in doc and "无任何测试" not in doc
+    assert not re.search(r"(?<!\d)2\.6\.0", doc) and "无任何测试" not in doc
     assert "17 个" not in doc
 
 

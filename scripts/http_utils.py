@@ -321,15 +321,25 @@ class StdlibSession:
     if method is None:
       method = "GET" if data is None else "POST"
     return urllib.request.Request(url, data=data, headers=merged, method=method)
+  @staticmethod
+  def _read_limited(fp, max_bytes: int = 0) -> bytes:
+    "max_bytes>0 时最多读 max_bytes+1 字节，超限抛 ValueError（供调用方降级）。"
+    if not max_bytes or max_bytes < 0:
+      return fp.read()
+    data = fp.read(int(max_bytes) + 1)
+    if len(data) > max_bytes:
+      raise ValueError(f"response exceeds max_bytes={max_bytes}")
+    return data
   def _do_open(self, request: urllib.request.Request,
                  timeout: int,
-                 response_cls: type = StdlibResponse) -> StdlibResponse:
-    "执行请求并返回 StdlibResponse"
+                 response_cls: type = StdlibResponse,
+                 max_bytes: int = 0) -> StdlibResponse:
+    "执行请求并返回 StdlibResponse（v12.6: max_bytes 限幅，防超大响应 OOM）"
     try:
       raw = self._opener.open(request, timeout=timeout)
       code = raw.getcode()
       hdrs = dict(raw.headers) if hasattr(raw.headers, '__iter__') else {}
-      data = raw.read()
+      data = self._read_limited(raw, max_bytes)
       url = request.full_url
       raw.close()
       encoding = self._detect_encoding(code, hdrs, data, url)
@@ -340,7 +350,7 @@ class StdlibSession:
       data = b""
       try:
         if e.fp:
-          data = e.fp.read()
+          data = self._read_limited(e.fp, max_bytes)
           e.fp.close()
       except Exception:
         pass
@@ -395,15 +405,17 @@ class StdlibSession:
   def get(self, url: str,
       headers: Optional[Dict[str, str]] = None,
       timeout: int = DEFAULT_TIMEOUT,
+      max_bytes: int = 0,
       **kwargs) -> StdlibResponse:
     "HTTP GET"
     req = self._build_request(url, headers or {}, None)
-    return self._do_open(req, timeout)
+    return self._do_open(req, timeout, max_bytes=max_bytes)
   def post(self, url: str,
              data: Optional[Any] = None,
              json_body: Optional[Dict] = None,
              headers: Optional[Dict[str, str]] = None,
              timeout: int = DEFAULT_TIMEOUT,
+             max_bytes: int = 0,
              **kwargs) -> StdlibResponse:
     "HTTP POST — data 或 json_body 二选一"
     if json_body is not None:
@@ -422,16 +434,19 @@ class StdlibSession:
     else:
       body_bytes = None
     req = self._build_request(url, headers or {}, body_bytes, method="POST")
-    return self._do_open(req, timeout)
+    return self._do_open(req, timeout, max_bytes=max_bytes)
   def request(self, method: str, url: str,
         headers: Optional[Dict[str, str]] = None,
         data: Optional[Any] = None,
         timeout: int = DEFAULT_TIMEOUT,
+        max_bytes: int = 0,
         **kwargs) -> StdlibResponse:
     "通用 request"
     if method.upper() == "POST":
-      return self.post(url, data=data, headers=headers, timeout=timeout, **kwargs)
-    return self.get(url, headers=headers, timeout=timeout, **kwargs)
+      return self.post(url, data=data, headers=headers, timeout=timeout,
+                       max_bytes=max_bytes, **kwargs)
+    return self.get(url, headers=headers, timeout=timeout,
+                    max_bytes=max_bytes, **kwargs)
 def _extract_meta_charset(html_head: str) -> Optional[str]:
   "从 HTML 头部提取 charset 声明"
   m = re.search(r'<meta[^>]+charset=["\']?\s*([^\s"\'/>]+)', html_head, re.IGNORECASE)
@@ -890,13 +905,22 @@ def _header_ci(headers: Dict[str, str], name: str) -> str:
       return v or ""
   return ""
 def _retry_after_seconds(resp: StdlibResponse, cap: float = 60.0) -> float:
-  "解析 Retry-After 响应头（仅支持秒数格式），限幅 cap"
+  "解析 Retry-After 响应头（秒数或 HTTP-date，v12.6），限幅 cap"
   ra = _header_ci(resp.headers, "Retry-After").strip()
   if not ra:
     return 0.0
   try:
     return max(0.0, min(float(int(ra)), cap))
   except (ValueError, TypeError):
+    pass
+  try:
+    from email.utils import parsedate_to_datetime
+    from datetime import datetime, timezone
+    dt = parsedate_to_datetime(ra)
+    if dt.tzinfo is None:
+      dt = dt.replace(tzinfo=timezone.utc)
+    return max(0.0, min(dt.timestamp() - time.time(), cap))
+  except Exception:
     return 0.0
 def _is_ssl_error(e: Exception) -> bool:
   "v7.5: 判断异常是否为 SSL 证书/握手类错误（银行等站点证书链不全常见）"
@@ -996,7 +1020,7 @@ def http_get(url: str,
                                f"retry {attempt+1}/{retries} in {wait:.1f}s")
           time.sleep(wait)
           continue
-      if use_cache:
+      if use_cache and 200 <= resp.code < 300:
         _response_cache.set(url, resp)
       report_request_result(url, True)
       ua = merged.get("User-Agent", "")
@@ -1073,7 +1097,7 @@ def http_post(url: str,
                            f"in {wait:.1f}s")
         time.sleep(wait)
         continue
-      if use_cache and cache_key:
+      if use_cache and cache_key and 200 <= resp.code < 300:
         _response_cache.set(cache_key, resp)
       report_request_result(url, True)
       ua = merged.get("User-Agent", "")

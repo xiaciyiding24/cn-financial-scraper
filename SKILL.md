@@ -2,11 +2,11 @@
 name: cn-financial-scraper
 display_name: 中国金融机构数据爬取与分析
 display_name_en: CN Financial Scraper
-description_zh: 中国金融机构数据爬取与分析 v12.5.0：2334 家 / 43 大类机构名单、60+ 商业财经媒体源舆情、A 股公告/研报/定期报告、36 种统一查询自动降级 + 缓存、实时数据中枢 + 24 指标引擎 + 证据融合、9 类意图一键编排、逐文件 sha256 交付包、登录态档案接管（Cookie 全脱敏）。MCP 126 工具 + 10 Resource + 14 Prompt；核心零 pip 依赖，数据源免费无 Key。
-description_en: "China financial data scraper and analyst v12.5.0: 2334 institutions in 43 categories, 60+ business/financial media sources, A-share announcements, research and periodic reports, 36 unified query types with auto-fallback and caching, real-time data hub with 24 indicators and evidence fusion, 9-intent orchestration, sha256-verifiable delivery packages and redacted login-profile handoff. 126 MCP tools + 10 resources + 14 prompts; zero-pip core, free keyless sources."
-version: 12.5.0
+description_zh: 中国金融机构数据爬取与分析 v12.6.0：2334 家 / 43 大类机构名单、60+ 商业财经媒体源舆情、A 股公告/研报/定期报告、36 种统一查询自动降级 + 缓存、实时数据中枢 + 24 指标引擎 + 证据融合、9 类意图一键编排、逐文件 sha256 交付包、登录态档案接管（Cookie 全脱敏）。MCP 134 工具 + 10 Resource + 14 Prompt；核心零 pip 依赖，数据源免费无 Key。
+description_en: "China financial data scraper and analyst v12.6.0: 2334 institutions in 43 categories, 60+ business/financial media sources, A-share announcements, research and periodic reports, 36 unified query types with auto-fallback and caching, real-time data hub with 24 indicators and evidence fusion, 9-intent orchestration, sha256-verifiable delivery packages and redacted login-profile handoff. 134 MCP tools + 10 resources + 14 prompts; zero-pip core, free keyless sources."
+version: 12.6.0
 description: |
-  中国金融机构数据爬取与分析 v12.5.0：2334 家 / 43 大类机构名单、60+ 商业财经媒体源舆情、A 股报告/公告/研报、多源行情统一查询（自动降级 + 缓存）、实时中枢、24 指标引擎、证据融合、126 MCP 工具 + 10 Resource + 14 Prompt。
+  中国金融机构数据爬取与分析 v12.6.0：2334 家 / 43 大类机构名单、60+ 商业财经媒体源舆情、A 股报告/公告/研报、多源行情统一查询（自动降级 + 缓存）、实时中枢、24 指标引擎、证据融合、134 MCP 工具 + 10 Resource + 14 Prompt。
   v12.5 瘦身：43 类名单合并为 institution_lists.json、34 个测试合并为 12 个主题套件、修复 crawl_all 与注册表写回等缺陷；交付包逐文件 sha256；Cookie 值永不回显；离线自审计 + stdio 并发护栏。
   何时触发：爬取机构、舆情爬取、公告下载、实时行情、技术指标、统一查询、翻译、交付包、批量重下、我已经登录了、登录态还有效吗（完整触发词见 auto_trigger）。
 auto_trigger:
@@ -26,7 +26,8 @@ auto_trigger:
     登录态还有效吗, storage_state, 登录墙,
     核心关键信息, 关键事实, 图片信息, 图片下载, 图片清单, 图表识别, srcset, 懒加载,
     手机端网页, 移动端抓取, 移动版, WAP, H5, AMP, 微信内置浏览器, 设备模拟,
-    移动端点, 深度爬取, 批量深度爬取, 资产下载, sha256清单, 爬取结果分析]
+    移动端点, 深度爬取, 批量深度爬取, 资产下载, sha256清单, 爬取结果分析,
+    robots, sitemap, 增量爬取, 自动翻页, 嵌入JSON]
   patterns:
     - "(爬取|获取|看下|看看|查)(机构|公司|银行|基金|券商|保险)(的|这|那)?(舆情|新闻|资讯|报道)?"
     - "(爬取|导出|生成)\\s*\\S*(word|excel|docx|xlsx|报告|表格)"
@@ -54,11 +55,12 @@ auto_trigger:
     - "(重下|重新下载|失败(项|清单|列表)|没下载(成|到))"
     - "(登录|会员|扫码|cookie|会话)\\s*(后|了|再|导入|导出|接管|档案|状态|过期|失效)?"
     - "(用我(的|自己)(账号|会话|登录)|我已(经)?登录)"
+    - "(robots|sitemap|站点地图|增量|只抓(变化|更新)|自动翻页|分页采集|嵌入.?json|强爬)"
 ---
 
-# cn-financial-scraper v12.5.0 — 瘦身加固：名单合并 + 测试合并 + 缺陷修复
+# cn-financial-scraper v12.6.0 — 强爬引擎：robots/sitemap + 前沿爬取 + 增量 + SPA 内嵌 + 分页
 
-> **全量机构名单（2334家/43大类）** | **126 MCP 工具 / 10 Resource / 14 Prompt** | **9 类意图编排 / sha256 交付包 / 登录档案脱敏** | **v12.2 离线自审计 + stdio 并发护栏** | **36种查询自动降级** | **60+ 商业财经媒体源** | **核心零 pip 依赖**
+> **全量机构名单（2334家/43大类）** | **134 MCP 工具 / 10 Resource / 14 Prompt** | **9 类意图编排 / sha256 交付包 / 登录档案脱敏** | **v12.2 离线自审计 + stdio 并发护栏** | **36种查询自动降级** | **60+ 商业财经媒体源** | **核心零 pip 依赖**
 
 ## ⚡ 一键上手
 
@@ -83,18 +85,25 @@ python run_sentiment.py "贵州茅台最近7天的舆情"     # 直接命令行
 
 ---
 
-## 🆕 v12.5.0 瘦身与加固（名单合并 + 测试合并 + 缺陷修复）
+## 🆕 v12.6.0 强爬引擎（数据爬取能力强化）
 
-- **数据瘦身**：43 个分类型 `*_list.json` 合并为 `data/institution_lists.json`（键=原文件名、值=原文档，旧类型标签与 `region`/`name_en` 全部保留）；
-  新增 `load_institution_lists / load_institution_list / save_institution_list`（可传 `data_dir`），`data_validator`、`institution_expander`、
-  `full_institution_crawler` 与文档生成器全部改走合并库；唯一真值仍是 `institution_registry.json`。
-- **测试瘦身**：34 个按版本命名的测试文件合并为 12 个主题套件（原模块级 autouse fixture 收窄到本主题类，测试数与行为不变）。
-- **缺陷修复**：`full_institution_crawler.crawl_all()` 的银行拆分原是 `return` 之后的死代码（还引用未定义的 `data`），改为按 `type` 字段拆分；
-  `ScrapableRegistry.save()` 统一写回列式 `_f/c/d/m`（此前会写出 `data_validator` 判非法的格式）；`get_statistics()` 在列式格式下补齐 `by_type`；
-  `is_scrapable()` 计入 registry 已登记的 website；`add_url()` 不再因缺 `_meta` 抛 KeyError；无年份「X月X日」显式补年份（消除 Python 3.13+ 弃用警告）。
-- **交付闸**：`clean.py` 把 `data/knowledge_sync_log.json` 等运行时产物列入排除清单；`runtime_audit` 新增 `institution_lists` 一致性检查。
+`crawl_engine_v2.py` 零依赖，新增 8 工具（总数 134）：
+`check_robots` / `discover_sitemap_urls`（robots/sitemapindex/.gz/lastmod）·
+`crawl_frontier`（BFS 深度/同域/正则/预算/按域延迟/robots）·
+`incremental_fetch` / `batch_crawl_strong`（ETag/sha256 变更检测）·
+`extract_embedded_json`（JSON-LD/`__NEXT_DATA__`/`__NUXT__`）·
+`crawl_paginated`（自动翻页去重）。HTTP 底座支持 `Retry-After` HTTP-date、`max_bytes` 限幅、304 不污染缓存。
 
-v12.4 数据获取加固 / 金融翻译 / 可解释分析、v12.3 页面情报与手机端能力全部保留（完整 API / 工具清单 / 不兼容说明见 [README.md](README.md)）。
+```python
+from scripts.crawl_engine_v2 import crawl_frontier, self_check
+print(self_check()); crawl_frontier(["https://www.cninfo.com.cn"], respect_robots=True)
+```
+
+---
+
+## 🆕 v12.5.0 瘦身与加固
+
+43 类名单合并为 `data/institution_lists.json`（真值仍是 `institution_registry.json`）；34 个版本测试合并为 12 个主题套件；修复 `crawl_all`、`ScrapableRegistry.save()` 等缺陷；交付闸排除运行时产物，`runtime_audit` 新增名单库一致性检查。v12.4/v12.3 全部保留（完整清单见 [README.md](README.md)）。
 
 ---
 
@@ -206,6 +215,7 @@ print(render_pipeline_markdown(res))   # 回执：来源/质量分/能答什么/
 | 🆕 **手机端网页** | 7 套设备 + 移动指纹 + 端点变体 + Playwright 设备模拟（is_mobile/has_touch/DPR） | 核心/Playwright | `fetch_mobile_page` |
 | 🆕 **爬取下载分析一体化** | 桌面→手机端→浏览器降级、批量去重早停、资产 sha256 清单、跨页事实共识与图片分布 | 核心 | `deep_crawl_page` |
 | 🆕 **数据分析深度增强** | 关键词实体抽取 / 跨源验证 / 趋势异常 / 同业对标 / 洞察生成 / 时间分桶 / 一站式聚合 | 核心 | `analysis_enhanced.py` |
+| 🆕 **强爬引擎 v12.6** | robots/sitemap 发现 · BFS 前沿与预算 · ETag/sha256 增量 · SPA 嵌入 JSON · 自动翻页 | 核心 | `crawl_frontier` / `discover_sitemap_urls` |
 
 > **依赖层级说明**：**核心** = 零 pip 依赖即可用 | **推荐** = `--recommended` 安装后可用（bs4/lxml/docx） | **Playwright** = 需额外 `pip install playwright && playwright install chromium` | **akshare** = 需额外 `pip install akshare`
 
@@ -274,6 +284,7 @@ python setup_env.py --full         # + scrapling/playwright/mcp/akshare（全功
 
 | 版本 | 一行能力 | 常用入口 |
 |---|---|---|
+| v12.6 | 强爬引擎：robots/sitemap · BFS 前沿与预算 · 增量检测 · SPA 嵌入 JSON · 自动翻页 | `crawl_frontier()` · `discover_sitemap_urls()` · `incremental_fetch()` |
 | v12.5 | 名单合并单文件 · 测试合并 12 套件 · crawl_all/注册表写回等缺陷修复 | `load_institution_lists()` · `runtime_audit.audit()` |
 | v12.4 | 数据校验/重试/截止时间 · 金融翻译 · 多语言可解释分析 | `translate_text()` · `deep_fetch()` |
 | v12.3 | 页面情报 · 手机端 WAP/H5/AMP · 爬取下载分析一体化 | `extract_page_intelligence()` · `fetch_mobile()` |
@@ -300,12 +311,13 @@ python setup_env.py --full         # + scrapling/playwright/mcp/akshare（全功
 | `python scripts/acquisition_pro.py` | 🆕 深度爬取→下载→分析离线自检 |
 | `python clean.py` | 🆕 默认只读体检；`--full` 才真删、`--compact` 压缩代码/文本、`--types` 查禁止类型、`--zip` 打包到目录外 |
 | `python generate_skill_doc.py --print-stats` | 🆕 现场反查工具/模块/机构数（不落盘） |
-| `python mcp_server.py` | 启动 MCP Server（stdio，**126 工具 + 10 Resource + 14 Prompt**） |
+| `python mcp_server.py` | 启动 MCP Server（stdio，**134 工具 + 10 Resource + 14 Prompt**） |
 | `python scripts/crawl_packager.py deliver "f1,f2" 包名` | 生成含 sha256 清单的交付包；`verify 包名.zip` 复验 |
 | `python scripts/crawl_packager.py list/extract/retry <zip>` | 看包清单 / 先验后解 / 只重下失败项 |
 | `python scripts/pipeline_runner.py "你的原话"` | 信息获取编排 CLI（路由 → 计划 → 回执） |
 | `python scripts/scrapable_registry.py stat` | 机构名单统计 |
 | `python scripts/data_validator.py` | 🆕 数据完整性自检（注册表 + 合并名单库 43 个类型视图） |
+| `python -c "from scripts.crawl_engine_v2 import self_check; print(self_check())"` | 🆕 强爬引擎全离线自检（robots/sitemap/增量/前沿/分页/预算） |
 | `python scripts/structured_market_data.py` | 结构化数据自检 |
 
 ---
@@ -366,4 +378,4 @@ python setup_env.py --full         # + scrapling/playwright/mcp/akshare（全功
 
 ## 详细文档
 
-完整功能说明、机构清单、媒体源/目标库、MCP 工具表（126 个）、实战场景、变更日志与不兼容说明，见 [README.md](README.md)。
+完整功能说明、机构清单、媒体源/目标库、MCP 工具表（134 个）、实战场景、变更日志与不兼容说明，见 [README.md](README.md)。

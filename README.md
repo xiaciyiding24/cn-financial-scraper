@@ -1,12 +1,12 @@
-# cn-financial-scraper v12.5.0
+# cn-financial-scraper v12.6.0
 
 <a id="top"></a>
 
 ![封面：金融数据 一站式爬取 — China Financial Scraper & Analytics](assets/cover.png)
 
-> **中文** · 中国金融机构数据爬取：2334 家机构 / 43 大类名录、60+ 商业财经媒体源舆情、A 股公告研报与 36 种统一查询，126 个 MCP 工具，核心零 pip 依赖、免 Key。
+> **中文** · 中国金融机构数据爬取：2334 家机构 / 43 大类名录、60+ 商业财经媒体源舆情、A 股公告研报与 36 种统一查询，134 个 MCP 工具，核心零 pip 依赖、免 Key。
 >
-> **English** · China financial-institution scraper: 2334 institutions across 43 categories, 60+ media sources, A-share filings and 36 unified query types, 126 MCP tools, zero-pip core, no API key.
+> **English** · China financial-institution scraper: 2334 institutions across 43 categories, 60+ media sources, A-share filings and 36 unified query types, 134 MCP tools, zero-pip core, no API key.
 
 **Start here / 从这里开始** · [⚡ Quickstart / 30 秒上手](#quickstart) · [中文能力地图](#capability-map-zh) · [English capability map](#capability-map-en) · [English](#english) · [Download ZIP / 下载](https://github.com/xiaciyiding24/cn-financial-scraper/releases/latest/download/cn-financial-scraper.zip) · [All 29 Skills / 全部合集](https://github.com/xiaciyiding24/xiaciyiding24)
 
@@ -17,6 +17,26 @@
 | 双语封面（版本与关键数字） | [`assets/cover.png`](assets/cover.png) |
 | 中文说明 · 中文能力地图 | [`assets/overview-zh.png`](assets/overview-zh.png) |
 | English description · English capability map | [`assets/overview-en.png`](assets/overview-en.png) |
+
+---
+
+## 🆕 v12.6.0 强爬引擎（robots/sitemap + 前沿爬取 + 增量 + SPA 内嵌 + 分页）
+
+> 新增 `scripts/crawl_engine_v2.py` 与 8 个 MCP 工具，核心零 pip 依赖；所有爬取的失败、跳过、预算耗尽逐条写明原因，不产出占位内容。
+
+- **站点发现与合规**：`check_robots` 解析 `User-agent` 最长匹配 / `Allow` 优先 / `Crawl-delay` / `Sitemap`；`discover_sitemap_urls` 支持 `sitemapindex`/`.gz`/`lastmod` 过滤；`crawl_frontier(respect_robots=True)` 遵守 `Disallow` 与 `Crawl-delay`。
+- **前沿爬取**：BFS 按深度与相关度排序，同域限制、`allow/deny_patterns`、sha256 去重、按域礼貌延迟、`CrawlBudget`（请求/字节/页数/截止时间），每页自动做 `smart_extract` 与嵌入 JSON 提取。
+- **增量检测**：`IncrementalStore` 原子落盘 ETag/Last-Modified/sha256；`incremental_fetch` 与 `batch_crawl_strong` 判定 `new`/`changed`/`unchanged`/`not_modified`，304 不伪造正文。
+- **SPA 兜底与分页**：`extract_embedded_json` 解析 JSON-LD、`__NEXT_DATA__`、`__NUXT__`、`__INITIAL_STATE__`、`application/json`；`crawl_paginated` 识别 `detect_pagination`/`rel=next`/「下一页」，去重早停。
+- **HTTP 加固**：`Retry-After` 支持 HTTP-date、`max_bytes` 响应限幅防 OOM、304/非 2xx 不污染缓存。
+- **MCP 新增 8 工具**：`check_robots_txt`、`discover_sitemap_urls`、`extract_embedded_json`、`crawl_frontier`、`crawl_paginated`、`incremental_crawl`、`batch_crawl_strong`、`crawl_engine_self_check`（总数 134）。
+
+```python
+from scripts.crawl_engine_v2 import discover_sitemap_urls, crawl_frontier, self_check
+print(self_check())                                       # 全离线自检
+urls = discover_sitemap_urls("https://www.cninfo.com.cn", since="2026-12-01")
+report = crawl_frontier(urls["urls"][:5], max_pages=10, max_depth=1, respect_robots=True)
+```
 
 ---
 
@@ -50,9 +70,6 @@
 **手动安装 / Manual install**：
 
 ```bash
-# 一条命令安装（推荐，自动识别 SKILL.md）/ one-command install via skills CLI
-npx skills@latest add xiaciyiding24/cn-financial-scraper
-# 或者 / or clone the repo
 git clone https://github.com/xiaciyiding24/cn-financial-scraper.git
 cd cn-financial-scraper
 
@@ -70,7 +87,7 @@ python run_sentiment.py "贵州茅台最近7天的舆情"
 
 ![金融数据一站式爬取能力地图（中文）：数据源、采集与解析、分析与证据、编排与交付、接口与工程](assets/overview-zh.png)
 
-> 上图与本节中文描述一一对应：**2334 家机构 / 43 大类**、**60+ 商业财经媒体源**、**36 种统一查询**、**24 指标引擎**、**9 类意图**、**126 个 MCP 工具 + 10 Resource + 14 Prompt**、**12 个主题测试套件**。
+> 上图与本节中文描述一一对应：**2334 家机构 / 43 大类**、**60+ 商业财经媒体源**、**36 种统一查询**、**24 指标引擎**、**9 类意图**、**134 个 MCP 工具 + 10 Resource + 14 Prompt**、**12 个主题测试套件**。
 
 ## API 速查（各版本新增入口，按模块）
 
@@ -199,7 +216,7 @@ python scripts/runtime_audit.py                  # 版本链/文档数字/依赖
 
 ## MCP 工具
 
-通过 MCP 协议暴露 **126 个工具 + 10 Resource + 14 Prompt**，可直接在 Claude Code 中调用
+通过 MCP 协议暴露 **134 个工具 + 10 Resource + 14 Prompt**，可直接在 Claude Code 中调用
 （下表为常用入口，完整清单见 `python generate_skill_doc.py --print-stats` 或 `mcp_server.py`）：
 
 | 工具 | 功能 |
@@ -298,7 +315,7 @@ cn-financial-scraper/
 ├── TROUBLESHOOTING.md            # 故障排查（9 章 / 错误码速查）
 ├── SECURITY.md                   # 安全审计与数据源合规
 ├── setup_env.py                  # 一键安装脚本（--check 只自检）
-├── mcp_server.py                 # MCP 服务器（126 个工具 + 10 Resource + 14 Prompt）
+├── mcp_server.py                 # MCP 服务器（134 个工具 + 10 Resource + 14 Prompt）
 ├── clean.py                      # 交付闸（默认只读体检）
 ├── requirements.txt              # Python 依赖
 ├── _meta.json                    # 元数据
@@ -632,18 +649,18 @@ python clean.py --zip              # 按白名单出技能包 ZIP（产物落在
 
 ![China Financial Scraper & Analytics capability map (English): data sources, collection & parsing, analysis & evidence, orchestration & delivery, interfaces & engineering](assets/overview-en.png)
 
-> The image above matches this English description one-to-one: **2334 institutions across 43 categories**, **60+ business and financial media sources**, **36 unified query types**, a **24-indicator engine**, **9 intents**, **126 MCP tools + 10 resources + 14 prompts**, and **12 topic-based test suites**.
+> The image above matches this English description one-to-one: **2334 institutions across 43 categories**, **60+ business and financial media sources**, **36 unified query types**, a **24-indicator engine**, **9 intents**, **134 MCP tools + 10 resources + 14 prompts**, and **12 topic-based test suites**.
 
 <a id="capability-map-en"></a>
 ### What it is
 
-**China Financial Scraper & Analytics** is a comprehensive toolkit for collecting, parsing, analysing and packaging financial data from mainland China. It ships a curated registry of 2334 financial institutions in 43 categories, a sentiment crawler over 60+ business and financial media sources, A-share announcements, broker research and periodic reports, 36 unified market-data query types with automatic fallback and caching, a real-time data hub, a 24-indicator technical engine, multi-source evidence fusion, one-call orchestration, sha256-verifiable delivery packages and login-profile handoff with redacted cookies. Everything is exposed as a 126-tool MCP server, a Python API and a CLI. The core needs zero pip installs and no API key.
+**China Financial Scraper & Analytics** is a comprehensive toolkit for collecting, parsing, analysing and packaging financial data from mainland China. It ships a curated registry of 2334 financial institutions in 43 categories, a sentiment crawler over 60+ business and financial media sources, A-share announcements, broker research and periodic reports, 36 unified market-data query types with automatic fallback and caching, a real-time data hub, a 24-indicator technical engine, multi-source evidence fusion, one-call orchestration, sha256-verifiable delivery packages and login-profile handoff with redacted cookies. Everything is exposed as a 134-tool MCP server, a Python API and a CLI. The core needs zero pip installs and no API key.
 
 ### Who it is for
 
 - **Analysts and researchers** who need institution directories, market quotes, announcements, research reports or technical indicators without stitching together several scrapers.
 - **Risk, compliance and PR teams** who monitor sentiment and negative news across institutions and media sources and want a verifiable record of what was collected.
-- **Agent builders** who want a structured MCP tool surface (126 tools, 10 resources, 14 prompts) with explicit capability boundaries, error codes and receipts.
+- **Agent builders** who want a structured MCP tool surface (134 tools, 10 resources, 14 prompts) with explicit capability boundaries, error codes and receipts.
 - **Data engineers** who need deterministic, resumable batch collection with per-file sha256 manifests and failed-item retry.
 
 ### Core capabilities
@@ -700,7 +717,7 @@ print(gather_info("贵州茅台最近7天的负面舆情", dry_run=True)["plan"]
 
 Verify with `python setup_env.py --check`, `python scripts/runtime_audit.py` and `python runtests.py`.
 
-### MCP server (126 tools + 10 resources + 14 prompts)
+### MCP server (134 tools + 10 resources + 14 prompts)
 
 Run `python mcp_server.py` (stdio) or `python generate_skill_doc.py --print-stats` to inspect the live catalog. Key tool groups:
 

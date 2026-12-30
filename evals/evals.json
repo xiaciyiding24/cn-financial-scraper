@@ -131,6 +131,18 @@
       "prompt": "抓取时加两次重试和十五秒截止时间，再分析一批中英文舆情，说明哪些结论不能下",
       "expected_output": "deep_fetch/crawl_page 支持 retries/deadline_ms 并记录 attempts，校验 Content-Type/HTTP 状态/响应大小；analyze_records/infer_sentiment 输出语言分布、情感来源、Wilson 区间与 source_refs，样本不足或单源时 cannot_conclude 明确限制",
       "files": []
+    },
+    {
+      "id": 22,
+      "prompt": "把这个网站的文章列表和 sitemap 全部发现出来，按深度爬两页，别碰 robots 禁止的路径",
+      "expected_output": "check_robots_txt 解析 Disallow/Allow/Crawl-delay/Sitemap；discover_sitemap_urls 支持 sitemapindex/.gz/lastmod 过滤；crawl_frontier 返回 pages/stats/errors/budget，遵守 robots 与按域延迟，内容 sha256 去重，失败与跳过逐条写明原因，无占位条目",
+      "files": []
+    },
+    {
+      "id": 23,
+      "prompt": "这些动态页没有 Playwright，帮我从内嵌 JSON 里取数据，并只重抓内容变了的页面",
+      "expected_output": "extract_embedded_json 解析 JSON-LD/__NEXT_DATA__/__NUXT__/__INITIAL_STATE__ 并给出 records；incremental_crawl / batch_crawl_strong 用 ETag/Last-Modified 条件请求与 sha256 判定 new/changed/unchanged/not_modified，状态库原子落盘",
+      "files": []
     }
   ]
 }
