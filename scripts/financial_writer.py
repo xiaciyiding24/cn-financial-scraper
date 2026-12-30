@@ -15,9 +15,9 @@ import os
 import re
 import json
 from pathlib import Path
-from typing import Dict, Any, List, Optional, Tuple, Union
+from typing import Dict, Any, List, Optional, Tuple
 from datetime import datetime
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 MPL_AVAILABLE = False
 try:
   import matplotlib

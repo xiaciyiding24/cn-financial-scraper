@@ -16,9 +16,7 @@ import urllib.error
 import urllib.parse
 from enum import Enum, auto
 from collections import OrderedDict
-import socket
-from pathlib import Path
-from typing import Optional, Dict, Any, Union, List, Tuple, Callable
+from typing import Optional, Dict, Any, List, Tuple, Callable
 from http.cookiejar import CookieJar
 # ─── 可选依赖 ──────────────────────────────────────────────────────────────────
 try:

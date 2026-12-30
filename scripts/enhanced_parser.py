@@ -4,11 +4,9 @@ import re
 import os
 import json
 import csv
-import io
 import html as html_module
 from pathlib import Path
-from typing import Dict, Any, List, Optional, Tuple
-from datetime import datetime
+from typing import Dict, Any, List
 # ==================== 依赖检测 ====================
 PPTX_AVAILABLE = False
 try:

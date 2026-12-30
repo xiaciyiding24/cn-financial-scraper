@@ -2,9 +2,8 @@
 "金融机构名单季度更新器"
 import json
 import re
-import time
 from pathlib import Path
-from typing import Dict, Any, List, Optional, Tuple
+from typing import Dict, Any, List
 from datetime import datetime
 try:
   import requests
@@ -69,7 +68,7 @@ class InstitutionUpdater:
           new_companies = fetch_func()
           if new_companies:
             break
-        except:
+        except Exception:
           continue
       if not new_companies:
         new_companies = self._get_backup_fund_companies()

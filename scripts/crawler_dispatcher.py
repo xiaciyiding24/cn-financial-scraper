@@ -4,18 +4,15 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
-import os
-import re
 import threading
 import time
 import uuid
 from abc import ABC, abstractmethod
-from collections import deque
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, timedelta
 from enum import Enum, auto
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple, Type
+from typing import Any, Callable, Dict, Iterable, List, Optional
 from urllib.parse import urlparse
 log = logging.getLogger(__name__)
 MAX_ANTI_BLOCK_DELAY = 20.0

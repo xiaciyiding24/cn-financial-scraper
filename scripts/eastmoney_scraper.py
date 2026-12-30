@@ -3,8 +3,7 @@
 import json
 import re
 import logging
-import time
-from typing import Dict, List, Optional, Any
+from typing import Dict, List, Optional
 # ── 优先使用 requests，不可用时回退到 http_utils ────────────────────────────
 try:
   import requests as _requests

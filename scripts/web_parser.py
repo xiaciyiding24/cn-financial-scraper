@@ -5,7 +5,7 @@ import json
 import re
 import time
 from pathlib import Path
-from typing import Dict, Any, List, Optional, Union, Callable, TYPE_CHECKING
+from typing import Dict, Any, List, Optional, Union, TYPE_CHECKING
 from dataclasses import dataclass, field
 try:
   from scrapling.fetchers import StealthyFetcher, DynamicFetcher
@@ -642,7 +642,7 @@ class FundParser:
         if el:
           result["product_name"] = el.text().strip()
           break
-      except:
+      except Exception:
         continue
     for sel in FundParser.TiantianSelectors.get("code", []):
       try:
@@ -650,7 +650,7 @@ class FundParser:
         if el:
           result["product_code"] = el.text().strip()
           break
-      except:
+      except Exception:
         continue
     for sel in FundParser.TiantianSelectors.get("nav", []):
       try:
@@ -661,7 +661,7 @@ class FundParser:
           if nav_match:
             result["nav"]["current"] = float(nav_match.group(1))
           break
-      except:
+      except Exception:
         continue
     info_patterns = [
       (r'基金规模[：:]\s*([\d.]+\s*亿元)', 'scale'),
@@ -734,7 +734,7 @@ class ETFParser:
         if el:
           result["product_name"] = el.text().strip()
           break
-      except:
+      except Exception:
         continue
     code_patterns = [
       r'(\d{6})',
@@ -817,7 +817,7 @@ class StockParser:
         if el:
           result["stock_name"] = el.text().strip()
           break
-      except:
+      except Exception:
         continue
     price_patterns = [
       (r'现价[：:]\s*(\d+\.?\d*)', 'current'),
@@ -834,7 +834,7 @@ class StockParser:
         if match:
           try:
             result["price"][key] = float(re.search(r'[\d.]+', match.group(0)).group())
-          except:
+          except Exception:
             pass
     pe_match = page.re_search(r'市盈率[（(]PE[）)][：:]\s*(\d+\.?\d*)')
     if pe_match:
@@ -896,7 +896,7 @@ class InsurerParser:
         if el:
           result["product_name"] = el.text().strip()
           break
-      except:
+      except Exception:
         continue
     rate_patterns = [
       (r'保证利率[：:]\s*(\d+\.?\d*)%?', 'Guaranteed_rate'),
@@ -908,7 +908,7 @@ class InsurerParser:
       if match:
         try:
           result[key] = float(re.search(r'\d+\.?\d*', match.group(0)).group())
-        except:
+        except Exception:
           pass
     coverage_match = page.re_search(r'保障期限[：:]\s*(\d+)\s*年')
     if coverage_match:
@@ -1014,7 +1014,7 @@ class AdvisorPortfolioParser:
         if el:
           result["portfolio_name"] = el.text().strip()
           break
-      except:
+      except Exception:
         continue
     for sel in [".advisor", ".manager", "[class*='advisor']", ". Strategist",
                    "[class*='manager']", ".owner"]:
@@ -1023,7 +1023,7 @@ class AdvisorPortfolioParser:
         if el:
           result["advisor_name"] = el.text().strip()
           break
-      except:
+      except Exception:
         continue
     for sel in [".strategy", "[class*='strategy']", ".type", ".level"]:
       try:
@@ -1033,7 +1033,7 @@ class AdvisorPortfolioParser:
           if text:
             result["strategy_type"] = text
           break
-      except:
+      except Exception:
         continue
     cum_match = page.re_search(r'累计收益[：:]*\s*([+-]?\d+\.?\d*)%?')
     if cum_match:
@@ -1099,7 +1099,7 @@ class AdvisorPortfolioParser:
               if item["name"]:
                 positions.append(item)
           break
-      except:
+      except Exception:
         continue
     result["positions"] = positions
     stocks_weight = 0
@@ -1317,7 +1317,7 @@ class FOFParser:
         if el:
           result["product_name"] = el.text().strip()
           break
-      except:
+      except Exception:
         continue
     code_match = page.re_search(r'(\d{6})')
     if code_match:
@@ -1381,7 +1381,7 @@ class FOFParser:
                   elif re.search(r'\d', cell_text):
                     try:
                       weight = float(re.search(r'[\d.]+', cell_text).group())
-                    except:
+                    except Exception:
                       pass
               if fund_name or fund_code:
                 fund_holdings.append({
@@ -1391,7 +1391,7 @@ class FOFParser:
                   "change": change
                 })
           break
-      except:
+      except Exception:
         continue
     result["underlying_funds"] = fund_holdings
     internal_companies = ["易方达", "华夏", "嘉实", "南方", "广发", "博时",
@@ -1442,7 +1442,7 @@ class FOFParser:
       fund_code = re.search(r'(\d{6})', name_cell)
       try:
         weight = float(re.search(r'(\d+\.?\d*)', weight_cell).group(1))
-      except:
+      except Exception:
         weight = 0
       if fund_name:
         funds.append({
@@ -1579,7 +1579,7 @@ class BondParser:
         if el:
           result["product_name"] = el.text().strip()
           break
-      except:
+      except Exception:
         continue
     coupon_match = page.re_search(r'票面利率[：:]\s*(\d+\.?\d*)%?')
     if coupon_match:
@@ -1805,7 +1805,7 @@ def extract_financial_metrics(text: str) -> Dict[str, Any]:
     if match:
       try:
         metrics[key] = float(re.search(r'[+-]?\d+\.?\d*', match.group(0)).group())
-      except:
+      except Exception:
         pass
   val_patterns = [
     (r'市盈率[（(]PE[）)][：:]*\s*(\d+\.?\d*)', 'pe'),
@@ -1818,7 +1818,7 @@ def extract_financial_metrics(text: str) -> Dict[str, Any]:
     if match:
       try:
         metrics[key] = float(re.search(r'\d+\.?\d*', match.group(0)).group())
-      except:
+      except Exception:
         pass
   return metrics
 def format_product_summary(product_info: Dict[str, Any]) -> str:

@@ -8,8 +8,7 @@ import hashlib
 import threading
 from pathlib import Path
 from urllib.parse import urlparse
-from typing import Optional, Dict, Any, List, Tuple, TYPE_CHECKING
-from datetime import datetime, timedelta
+from typing import Optional, Dict, Any, List, TYPE_CHECKING
 from enum import Enum
 try:
   from scrapling.fetchers import StealthyFetcher
@@ -621,7 +620,7 @@ class FinancialPageScraper:
                 elif 'manager' in str(sel).lower():
                   result["manager"] = text
                 break
-          except:
+          except Exception:
             continue
       nav_selectors = ['.nav', '.NAV', '[class*="nav"]', '.data .nav']
       for sel in nav_selectors:
@@ -633,7 +632,7 @@ class FinancialPageScraper:
             if nav_match:
               result["nav"]["current"] = float(nav_match.group(1))
             break
-        except:
+        except Exception:
           continue
     except Exception as e:
       print(f"[警告] 解析过程出错: {e}")
@@ -708,7 +707,7 @@ def save_to_cache(product_info: Dict[str, Any], cache_file: str = "scraped_produ
     try:
       with open(cache_path, 'r', encoding='utf-8') as f:
         existing = json.load(f)
-    except:
+    except Exception:
       existing = []
   code = product_info.get("product_code") or product_info.get("stock_code", "")
   if code:

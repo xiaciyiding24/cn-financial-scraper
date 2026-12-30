@@ -6,7 +6,7 @@ import sqlite3
 from pathlib import Path
 from typing import Dict, Any, List, Optional, Callable
 from datetime import datetime, timedelta
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from contextlib import contextmanager
 SKILL_DATA_DIR = Path(__file__).parent.parent / "data"
 INDEX_DB_PATH = SKILL_DATA_DIR / "report_index.db"
@@ -527,7 +527,7 @@ class StockIndexer:
       try:
         self._scan_single_stock(code, name, ["periodic", "broker", "announcement"])
         scanned += 1
-      except:
+      except Exception:
         failed += 1
       if (i + 1) % 100 == 0:
         print(f"[进度] 已恢复 {scanned}/{total}")

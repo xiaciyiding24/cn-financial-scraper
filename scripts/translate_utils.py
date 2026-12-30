@@ -8,12 +8,10 @@ import inspect
 import json
 import os
 import re
-import sys
 import threading
 import time
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
 from typing import Dict, Optional, List, Tuple
 from urllib import request as _request
 VERSION = "12.4.0"

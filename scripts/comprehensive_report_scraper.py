@@ -1,10 +1,8 @@
 # -*- coding: utf-8 -*-
 "综合报告爬虫"
-import json
 import time
 from pathlib import Path
-from typing import Dict, Any, List, Optional, Callable, Union
-from datetime import datetime, timedelta
+from typing import Dict, Any, List, Optional, Callable
 from dataclasses import dataclass
 try:
   import requests

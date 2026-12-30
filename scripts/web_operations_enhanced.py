@@ -1,19 +1,14 @@
 # -*- coding: utf-8 -*-
 "网页操作深度增强模块 v10.0 (web_operations_enhanced.py)"
 from __future__ import annotations
-import json
 import logging
-import math
 import random
-import re
 import threading
 import time
 from abc import ABC, abstractmethod
-from collections import deque
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, field
 from enum import Enum, auto
-from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 log = logging.getLogger(__name__)
 # ============================================================================
 # ============================================================================

@@ -2,7 +2,7 @@
 "财联社数据爬虫 v1.0"
 import json
 import logging
-from typing import Dict, List, Optional
+from typing import Dict, List
 try:
   from .http_utils import http_get, http_get_json, http_post
 except ImportError:

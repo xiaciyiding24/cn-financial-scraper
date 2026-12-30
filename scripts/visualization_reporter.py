@@ -2,7 +2,7 @@
 "可视化报告生成器"
 import json
 import re
-from typing import Dict, Any, List, Optional, Tuple
+from typing import Dict, Any, List, Tuple
 from datetime import datetime
 from pathlib import Path
 class ASCIIChart:

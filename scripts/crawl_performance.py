@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
 "爬虫性能优化模块 v1.0"
-import os
 import time
 import socket
 import hashlib
@@ -8,7 +7,7 @@ import logging
 import threading
 from typing import Dict, List, Optional, Any, Tuple
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from urllib.parse import urlparse
 logger = logging.getLogger("crawl_performance")
 # ============================================================

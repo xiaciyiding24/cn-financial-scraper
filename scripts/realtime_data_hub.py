@@ -8,7 +8,7 @@ import time
 from dataclasses import dataclass, field, asdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 __all__ = [
   "CN_TZ",
   "CodeInfo", "normalize_code", "resolve_symbol", "KNOWN_INDEXES",

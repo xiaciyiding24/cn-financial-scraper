@@ -7,7 +7,7 @@ import re
 import sys
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Tuple
 try:
   from .http_utils import http_get, http_post
   from .scrapable_registry import load_institution_lists, save_institution_list

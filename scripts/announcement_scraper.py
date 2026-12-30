@@ -1,16 +1,12 @@
 # -*- coding: utf-8 -*-
 "金融公告爬取模块"
 from __future__ import annotations
-import json
 import re
 import time
-import os
-import hashlib
 from pathlib import Path
-from typing import Dict, Any, List, Optional, Callable
+from typing import Dict, Any, List, Callable
 from dataclasses import dataclass, field
 from urllib.parse import urljoin, urlparse
-from datetime import datetime
 try:
   from scrapling.fetchers import StealthyFetcher, DynamicFetcher
   from scrapling.parser import Selector
@@ -82,7 +78,7 @@ class PageStructureScanner:
       h1 = page.css_first("h1")
       if h1:
         return h1.text().strip()
-    except:
+    except Exception:
       pass
     return ""
   def _extract_breadcrumbs(self, page: Selector) -> List[str]:
@@ -106,7 +102,7 @@ class PageStructureScanner:
               breadcrumbs.append(text)
           if breadcrumbs:
             break
-      except:
+      except Exception:
         continue
     return breadcrumbs
   def _extract_nav_items(self, page: Selector) -> List[Dict[str, str]]:
@@ -129,7 +125,7 @@ class PageStructureScanner:
             nav_items.append({"text": text, "href": href})
         if nav_items:
           break
-      except:
+      except Exception:
         continue
     return nav_items[:20]
   def _extract_links(self, page: Selector, base_url: str, max_links: int) -> List[Dict[str, str]]:
@@ -176,7 +172,7 @@ class PageStructureScanner:
           text = el.text().strip()
           if text and text not in sections:
             sections.append(text)
-      except:
+      except Exception:
         continue
     return sections[:15]
   def scan_site_map(self, url: str, pattern: str = "") -> List[str]:
@@ -194,7 +190,7 @@ class PageStructureScanner:
           resp = requests.get(sitemap_url, timeout=10)
           if resp.status_code == 200:
             urls.extend(self._parse_sitemap_xml(resp.text))
-      except:
+      except Exception:
         pass
     if not urls:
       structure = self.scan_page(url, max_depth=1, max_links=200)
@@ -221,7 +217,7 @@ class PageStructureScanner:
           loc = url_elem.find('loc')
           if loc is not None and loc.text:
             urls.append(loc.text)
-    except:
+    except Exception:
       urls = re.findall(r'<loc[^>]*>([^<]+)</loc>', xml_content)
     return urls
 class AnnouncementSearcher:
@@ -374,7 +370,7 @@ class AnnouncementSearcher:
             )
             announcements.append(ann)
         break
-      except:
+      except Exception:
         continue
     return announcements
   def _detect_file_type(self, url: str) -> str:

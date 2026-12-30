@@ -1,17 +1,13 @@
 # -*- coding: utf-8 -*-
 "markdown_exporter.py v1.0 — 统一 Markdown 导出器"
 from __future__ import annotations
-import io
 import json
-import os
 import re
-import shutil
 import zipfile
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional, Any
-from urllib.parse import urlparse
-from .html2md import convert, convert_with_tables
+from .html2md import convert_with_tables
 _HTML_HINT = re.compile(r"<\s*(?:p|h\d|div|span|a|img|ul|ol|table|br)\b", re.IGNORECASE)
 def _to_markdown(content: str, base_url: Optional[str] = None,
                  image_map: Optional[Dict[str, str]] = None) -> str:

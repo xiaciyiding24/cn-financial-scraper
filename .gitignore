@@ -15,3 +15,6 @@ Thumbs.db
 
 # Node(如安装前端工具)
 node_modules/
+
+# 运行期爬取状态（测试/实际爬取生成）
+data/crawl_state/

@@ -1,8 +1,7 @@
 # -*- coding: utf-8 -*-
 "自适应页面解析器 v2.0"
-import json
 import re
-from typing import Dict, List, Optional, Any
+from typing import Dict, List, Any
 try:
   from bs4 import BeautifulSoup
   HAS_BS4 = True

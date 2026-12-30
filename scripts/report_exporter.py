@@ -1,18 +1,16 @@
 # -*- coding: utf-8 -*-
 "报告生成与可视化导出模块"
-import os
 import re
 import sys
-import json
 import time
 from pathlib import Path
 try:
   from .report_stdlib_fallbacks import StdlibPptxWriter, StdlibDocxWriter, StdlibXlsxWriter
 except ImportError:
   from report_stdlib_fallbacks import StdlibPptxWriter, StdlibDocxWriter, StdlibXlsxWriter
-from typing import Dict, Any, List, Optional, Union
+from typing import Dict, Any, List, Optional
 from datetime import datetime
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 SKILL_DATA_DIR = Path(__file__).parent.parent / "data"
 EXPORT_DIR = SKILL_DATA_DIR / "exports"
 @dataclass

@@ -5,8 +5,7 @@ import csv
 import json
 import logging
 from pathlib import Path
-from typing import Dict, Any, List, Optional
-from datetime import datetime
+from typing import Dict, List, Optional
 try:
   from openpyxl import Workbook
   from openpyxl.styles import Font, PatternFill, Alignment, Border, Side

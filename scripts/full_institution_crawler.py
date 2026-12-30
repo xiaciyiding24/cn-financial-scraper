@@ -2,9 +2,8 @@
 "金融机构名单全量爬取器"
 import json
 import re
-import time
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple, Any
+from typing import Dict, List, Optional
 from datetime import datetime
 try:
   from http_utils import get_session, StdlibSession

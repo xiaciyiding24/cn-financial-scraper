@@ -2,13 +2,12 @@
 "海外金融机构爬虫模块 v1.0 (overseas_scraper.py)"
 from __future__ import annotations
 import json
-import os
 import re
 import sys
 import time
 from pathlib import Path
-from typing import Dict, List, Optional, Any, Tuple
-from dataclasses import dataclass, field
+from typing import Dict, List, Optional, Any
+from dataclasses import dataclass
 SKILL_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = SKILL_DIR / "data"
 OVERSEAS_FILE = DATA_DIR / "overseas_institutions.json"

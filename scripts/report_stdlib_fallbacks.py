@@ -2,12 +2,10 @@
 "标准库文档生成器（零 pip 依赖）"
 from __future__ import annotations
 import zipfile
-import io
 import os
-import re
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List
 try:
   from report_exporter import EXPORT_DIR
 except Exception:

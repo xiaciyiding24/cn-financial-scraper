@@ -5,9 +5,7 @@ import json
 import re
 import time
 from pathlib import Path
-from typing import Dict, Any, List, Optional, Tuple
-from dataclasses import dataclass
-import concurrent.futures
+from typing import Dict, Any, List, Tuple
 try:
   from scrapling.fetchers import StealthyFetcher, DynamicFetcher
   from scrapling.parser import Selector
@@ -163,7 +161,7 @@ class InstitutionScraper:
               "name": text or code,
               "url": href if href.startswith("http") else f"{institution.get('home', '')}{href}"
             })
-      except:
+      except Exception:
         continue
     return products
   def scrape_product_detail(self, url: str,

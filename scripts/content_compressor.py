@@ -5,10 +5,10 @@ import json
 import math
 import os
 from pathlib import Path
-from typing import Dict, Any, List, Optional, Tuple, Set
+from typing import Dict, Any, List, Optional, Tuple
 from datetime import datetime
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 try:
   from document_analyzer import (
     classify_document, extract_metadata, extract_financial_indicators,

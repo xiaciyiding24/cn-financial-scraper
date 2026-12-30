@@ -4,10 +4,8 @@ import json
 import re
 import time
 import random
-import hashlib
 from pathlib import Path
-from typing import Dict, Any, List, Optional, Tuple
-from datetime import datetime
+from typing import Dict, Any, Optional
 try:
   from scrapling.fetchers import StealthyFetcher, DynamicFetcher
   from scrapling.parser import Selector
@@ -353,14 +351,14 @@ class InstitutionNameScraper:
           if el:
             content["title"] = el.text().strip()[:200]
             break
-        except:
+        except Exception:
           continue
       if not content["title"]:
         try:
           meta_title = page.re_search(r'<title[^>]*>([^<]+)</title>')
           if meta_title:
             content["title"] = meta_title.group(1).strip()
-        except:
+        except Exception:
           pass
       text_selectors = [
         "main",
@@ -378,7 +376,7 @@ class InstitutionNameScraper:
             if len(text) > 100:
               content["main_content"] = text[:3000]
               break
-        except:
+        except Exception:
           continue
       about_patterns = [
         r'(?:关于我们|关于我们|公司简介|Company Profile|About Us)[：:\s]*([^\n]{100,500})',

@@ -5,7 +5,6 @@ import base64
 import hashlib
 import html as html_mod
 import json
-import os
 import re
 import struct
 import sys

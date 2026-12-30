@@ -3,7 +3,7 @@
 import json
 import logging
 from datetime import datetime
-from typing import Dict, List, Optional, Any
+from typing import Dict, List, Any
 try:
   import requests as _requests
   _HAS_REQUESTS = True

@@ -4,7 +4,7 @@ import json
 import re
 import os
 from pathlib import Path
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, Optional
 PDF_AVAILABLE = False
 DOCX_AVAILABLE = False
 XLSX_AVAILABLE = False
@@ -137,7 +137,7 @@ def parse_txt(file_path: str) -> Dict[str, Any]:
       with open(file_path, 'r', encoding='gbk') as f:
         result["text_content"] = f.read()
       result["financial_data"] = extract_financial_numbers(result["text_content"])
-    except:
+    except Exception:
       result["error"] = f"文本解析失败: {e}"
   return result
 def extract_financial_numbers(text: str) -> Dict[str, Any]:
@@ -159,7 +159,7 @@ def extract_financial_numbers(text: str) -> Dict[str, Any]:
           amounts.append(value)
         elif ptype == 'percentage':
           percentages.append(value)
-      except:
+      except Exception:
         pass
   if amounts:
     data["amounts_yi"] = amounts[:10]
@@ -180,7 +180,7 @@ def extract_financial_numbers(text: str) -> Dict[str, Any]:
     if match:
       try:
         data[name] = float(match.group(1))
-      except:
+      except Exception:
         pass
   return data
 def parse_document(file_path: str, sheet_name: Optional[str] = None) -> Dict[str, Any]:

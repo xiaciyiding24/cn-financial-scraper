@@ -9,7 +9,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
-from urllib.parse import urlsplit, parse_qsl, urlencode, urlunsplit
+from urllib.parse import urlsplit, parse_qsl
 try:
   from .browser_scraper import (
     BrowserScraper, PLAYWRIGHT_AVAILABLE, INSTALL_HINT,

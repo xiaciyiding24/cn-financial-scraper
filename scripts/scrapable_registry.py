@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 "金融机构可爬取名单注册表"
 import json
-import re
 import sys
 from pathlib import Path
 from typing import Dict, List, Optional

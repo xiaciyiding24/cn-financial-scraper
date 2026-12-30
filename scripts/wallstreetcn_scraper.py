@@ -2,7 +2,7 @@
 "华尔街见闻内容爬虫模块"
 import logging
 from typing import Optional, Dict, Any, List
-from .http_utils import http_get_json, http_get, rate_limit
+from .http_utils import http_get_json, rate_limit
 log = logging.getLogger(__name__)
 # ==================== 常量 ====================
 WALLSTREETCN_BASE_API = "https://api-one.wallstreetcn.com/apiv1"

@@ -2,7 +2,6 @@
 "批量机构/公司爬虫"
 import json
 import time
-import re
 import ssl
 import urllib.request
 import urllib.parse
@@ -10,7 +9,7 @@ from pathlib import Path
 from typing import List, Dict, Optional, Callable
 from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 SCRIPT_DIR = Path(__file__).resolve().parent
 DATA_DIR = SCRIPT_DIR.parent / "data"
 DATA_DIR.mkdir(exist_ok=True, parents=True)
