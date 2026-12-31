@@ -8,7 +8,7 @@
 >
 > **English** · China financial-institution scraper: 2334 institutions across 43 categories, 60+ media sources, A-share filings and 36 unified query types, 134 MCP tools, zero-pip core, no API key.
 
-**Start here / 从这里开始** · [⚡ Quickstart / 30 秒上手](#quickstart) · [中文能力地图](#capability-map-zh) · [English capability map](#capability-map-en) · [English](#english) · [Download ZIP / 下载](https://github.com/xiaciyiding24/cn-financial-scraper/releases/latest/download/cn-financial-scraper.zip) · [All 29 Skills / 全部合集](https://github.com/xiaciyiding24/xiaciyiding24)
+**Start here / 从这里开始** · [⚡ Quickstart / 30 秒上手](#quickstart) · [中文能力地图](#capability-map-zh) · [English capability map](#capability-map-en) · [English](#english) · [Download ZIP / 下载](https://github.com/xiaciyiding24/cn-financial-scraper/releases/latest/download/cn-financial-scraper.zip) · [All 30 Skills / 全部合集](https://github.com/xiaciyiding24/xiaciyiding24)
 
 **配图与描述对应 / Images ↔ descriptions**
 
@@ -63,7 +63,7 @@ report = crawl_frontier(urls["urls"][:5], max_pages=10, max_depth=1, respect_rob
 
 > Install this skill: https://github.com/xiaciyiding24/cn-financial-scraper . Read SKILL.md and use cn-financial-scraper to fetch the latest banking-sector quotes and announcements, then build a sha256-verifiable delivery package.
 
-[![Download ZIP](https://img.shields.io/badge/Download_ZIP-2ea44f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/xiaciyiding24/cn-financial-scraper/releases/latest/download/cn-financial-scraper.zip) [![All_29_Skills](https://img.shields.io/badge/All_29_Skills-0969da?style=for-the-badge&logo=github&logoColor=white)](https://github.com/xiaciyiding24/xiaciyiding24)
+[![Download ZIP](https://img.shields.io/badge/Download_ZIP-2ea44f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/xiaciyiding24/cn-financial-scraper/releases/latest/download/cn-financial-scraper.zip) [![All_30_Skills](https://img.shields.io/badge/All_30_Skills-0969da?style=for-the-badge&logo=github&logoColor=white)](https://github.com/xiaciyiding24/xiaciyiding24)
 
 ⭐ [喜欢就点个 Star / Star this repo](https://github.com/xiaciyiding24/cn-financial-scraper/stargazers) — 你的 Star 会帮助更多人发现这个 Skill。/ Your star helps more people discover it.
 
